@@ -1,6 +1,6 @@
 import { ThunkDispatch } from 'redux-thunk';
 import { APIError, mfetch, mfetchjson } from '../helper';
-import { getDevicePreference, setDevicePreference } from '../pages/Settings/devicePrefs';
+import { getDevicePreference, setDevicePreference } from '../devicePrefs';
 import { CommunitiesSort, Community, Mute, Mutes, Notification, User } from '../serverTypes';
 import { AppDispatch, RootState, UnknownAction } from '../store';
 import { communitiesAdded } from './communitiesSlice';
@@ -51,7 +51,6 @@ export interface MainState {
   loginModalOpen: boolean;
   signupModalOpen: boolean;
   mutes: Mutes;
-  settingsChanged: number; // A counter to serve as a signal for when user settings change.
   feedLayout: string;
   allCommunitiesSort: CommunitiesSort;
   allCommunitiesSearchQuery: string;
@@ -92,7 +91,6 @@ const initialState: MainState = {
     userMutes: [],
     communityMutes: [],
   },
-  settingsChanged: 0,
   feedLayout: (getDevicePreference('feed_layout') ?? 'card') as string,
   allCommunitiesSort: 'size',
   allCommunitiesSearchQuery: '',
@@ -358,12 +356,6 @@ export default function mainReducer(
       return {
         ...state,
         sidebarScrollY: action.payload as number,
-      };
-    }
-    case 'main/settingsChanged': {
-      return {
-        ...state,
-        settingsChanged: state.settingsChanged + 1,
       };
     }
     case 'main/feedLayoutChanged': {
@@ -656,10 +648,6 @@ export const selectIsCommunityMuted = (communityId: string) => (state: RootState
 
 export const sidebarScrollYUpdated = (scrollY: number) => {
   return { type: 'main/sidebarScrollYUpdated', payload: scrollY };
-};
-
-export const settingsChanged = () => {
-  return { type: 'main/settingsChanged' };
 };
 
 export const feedLayoutChanged = (newLayout: string) => {

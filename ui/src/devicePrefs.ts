@@ -39,6 +39,3 @@ export function setDevicePreference(name: string, value: any) {
   cache = null;
 }
 
-export function isInfiniteScrollingDisabled() {
-  return getDevicePreference('infinite_scrolling_disabled') === 'true';
-}

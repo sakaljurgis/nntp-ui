@@ -1,7 +1,6 @@
 import PropTypes from 'prop-types';
 import { selectImageCopyURL } from '../helper';
 import { useImageLoaded } from '../hooks';
-import Link from './Link';
 
 const ProfilePicture = ({ name, proPic, size = 'small', ...rest }) => {
   let src;
@@ -133,22 +132,18 @@ export const UserLink = ({
   username,
   proPic = null,
   proPicGhost = false,
-  isSupporter = false,
   showProPic = true,
-  noLink = false,
   noAtSign = false,
   ...rest
 }) => {
-  const El = noLink ? 'div' : Link;
   const name = showProPic || noAtSign ? username : `@${username}`;
-  const supporterCls = isSupporter ? ' is-supporter' : '';
-  const cls = 'user-link' + (className ? ` ${className}` : '') + supporterCls;
+  const cls = 'user-link' + (className ? ` ${className}` : '');
   return (
-    <El className={cls} {...rest} to={`/@${username}`}>
+    <div className={cls} {...rest}>
       {showProPic && !proPicGhost && <UserProPic username={username} proPic={proPic} />}
       {showProPic && proPicGhost && <GhostUserProPic />}
-      <div className={'user-link-name' + supporterCls}>{name}</div>
-    </El>
+      <div className="user-link-name">{name}</div>
+    </div>
   );
 };
 
@@ -157,8 +152,6 @@ UserLink.propTypes = {
   username: PropTypes.string.isRequired,
   proPic: PropTypes.object,
   proPicGhost: PropTypes.bool,
-  isSupporter: PropTypes.bool,
   showProPic: PropTypes.bool,
-  noLink: PropTypes.bool,
   noAtSign: PropTypes.bool,
 };

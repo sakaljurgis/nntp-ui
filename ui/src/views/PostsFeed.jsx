@@ -7,7 +7,6 @@ import Feed from '../components/Feed';
 import { MemorizedPostCard } from '../components/PostCard/PostCard';
 import SelectBar from '../components/SelectBar';
 import { useCanonicalTag } from '../hooks';
-import { isInfiniteScrollingDisabled } from '../pages/Settings/devicePrefs';
 import { FeedItem, feedReloaded } from '../slices/feedsSlice';
 import { fetchPosts } from "../api/posts";
 import { communitiesById } from "../api/group";
@@ -203,7 +202,6 @@ const PostsFeed = ({ feedType = 'all', communityId = null }) => {
         onRenderItem={handleRenderItem}
         noMoreItemsText={q ? 'No more results' : undefined}
         emptyItemsText={q ? 'Nothing found' : undefined}
-        infiniteScrollingDisabled={isInfiniteScrollingDisabled()}
       />
     </div>
   );

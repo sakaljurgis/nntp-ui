@@ -1,7 +1,6 @@
 import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
 import { useIsMobile, useMuteCommunity, useMuteUser } from '../../hooks';
-import { userHasSupporterBadge } from '../../pages/User';
 import { ButtonMore } from '../Button';
 import Dropdown from '../Dropdown';
 import TimeAgo from '../TimeAgo';
@@ -15,7 +14,6 @@ const PostCardHeadingDetails = ({
   compact = false,
   onHidePost,
 }) => {
-  // const userURL = `/@${post.username}`;
   // Show if post was edited less than 5 mins ago.
   const showEditedSign =
     showEdited &&
@@ -49,7 +47,6 @@ const PostCardHeadingDetails = ({
     communityName: post.communityName,
   });
 
-  const isAuthorSupporter = userHasSupporterBadge(post.author);
   const isUsernameGhost = post.userDeleted;
 
   return (
@@ -62,8 +59,6 @@ const PostCardHeadingDetails = ({
             username={isUsernameGhost ? 'Ghost' : post.username}
             proPic={post.author ? post.author.proPic : null}
             showProPic={showAuthorProPic}
-            isSupporter={isAuthorSupporter}
-            noLink={true}
             proPicGhost={post.userDeleted}
             noAtSign={true}
           />

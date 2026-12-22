@@ -1,19 +1,15 @@
 import { useEffect, useInsertionEffect, useReducer, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useLocation } from 'react-router';
-import { APIError, mfetch, mfetchjson, usernameLegalLetters } from '../helper';
-import { List } from '../serverTypes';
-import { ListsFilter, ListsOrder, selectUsersLists, usersListsAdded } from '../slices/listsSlice';
+import { usernameLegalLetters } from '../helper';
 import {
   muteCommunity,
   muteUser,
   selectIsCommunityMuted,
   selectIsUserMuted,
-  snackAlertError,
   unmuteCommunity,
   unmuteUser,
 } from '../slices/mainSlice';
-import { selectUser, userAdded } from '../slices/usersSlice';
 
 /**
  * Run a callback function after a specific amount of time.
@@ -388,95 +384,5 @@ export function useMuteCommunity({
     isMuted,
     toggleMute,
     displayText: (isMuted ? 'Unmute' : 'Mute') + ` /${communityName}`,
-  };
-}
-
-/**
- * Fetches a user by calling the API. If the user is found in the Redux store,
- * however, no networks calls are made and the user object is fetched from the
- * store.
- *
- */
-export function useFetchUser(username: string, showSnackAlertOnError = true) {
-  const dispatch = useDispatch();
-  const user = useSelector(selectUser(username));
-  const [loading, setLoading] = useState(!user);
-  const [error, setError] = useState<unknown>(null);
-
-  useEffect(() => {
-    if (user) {
-      return;
-    }
-    const f = async () => {
-      try {
-        setLoading(true);
-        const res = await mfetch(`/api/users/${username}`);
-        if (!res.ok) {
-          if (res.status === 404) {
-            setLoading(false);
-            return;
-          }
-          throw new APIError(res.status, await res.json());
-        }
-        dispatch(userAdded(await res.json()));
-      } catch (error: unknown) {
-        setError(error);
-        if (showSnackAlertOnError) {
-          dispatch(snackAlertError(error));
-        }
-      } finally {
-        setLoading(false);
-      }
-    };
-    f();
-  }, [username]);
-
-  return {
-    user,
-    loading,
-    error,
-  };
-}
-
-export function useFetchUsersLists(username: string, showSnackAlertOnError = true) {
-  const dispatch = useDispatch();
-  const {
-    lists,
-    order,
-    filter,
-  }: {
-    lists: List[] | null;
-    order: ListsOrder;
-    filter: ListsFilter;
-  } = useSelector(selectUsersLists(username));
-  const [error, setError] = useState<unknown>(null);
-
-  useEffect(() => {
-    if (lists) {
-      return;
-    }
-    const f = async () => {
-      try {
-        setError(null);
-        const lists = await mfetchjson(
-          `/api/users/${username}/lists?sort=${order}&filter=${filter}`
-        );
-        dispatch(usersListsAdded(username, lists, order, filter));
-      } catch (error: unknown) {
-        setError(error);
-        if (showSnackAlertOnError) {
-          dispatch(snackAlertError(error));
-        }
-      }
-    };
-    f();
-  }, [username, order, filter]);
-
-  return {
-    lists,
-    order,
-    filter,
-    loading: !(lists && !error),
-    error,
   };
 }

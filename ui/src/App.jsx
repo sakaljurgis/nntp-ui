@@ -29,10 +29,7 @@ import NotFound from './pages/NotFound';
 import Offline from './pages/Offline';
 import Post from './pages/Post';
 import PrivacyPolicy from './pages/PrivacyPolicy';
-import Settings from './pages/Settings';
-import { getDevicePreference } from './pages/Settings/devicePrefs';
 import Terms from './pages/Terms';
-import User from './pages/User';
 import PushNotifications from './PushNotifications';
 import {
   initialFieldsSet,
@@ -186,16 +183,6 @@ const App = () => {
     if (isOnline) setShowOfflinePage(false);
   }, [isOnline]);
 
-  // Device preferences:
-  const settingsChanged = useSelector((state) => state.main.settingsChanged);
-  useEffect(() => {
-    if (getDevicePreference('font') === 'system') {
-      document.documentElement.classList.add('is-system-font');
-      return () => {
-        document.documentElement.classList.remove('is-system-font');
-      };
-    }
-  }, [settingsChanged]);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -275,9 +262,6 @@ const AppSwitch = () => {
             <NotificationsView />
           </div>
         </ProtectedRoute>
-        <ProtectedRoute path="/settings">
-          <Settings />
-        </ProtectedRoute>
         <Route exact path="/login">
           <Login />
         </Route>
@@ -304,9 +288,6 @@ const AppSwitch = () => {
         </Route>
         <Route exact path="/markdown_guide">
           <MarkdownGuide />
-        </Route>
-        <Route exact path="/@:username">
-          <User />
         </Route>
         <Route exact path="/:name">
           <Community />

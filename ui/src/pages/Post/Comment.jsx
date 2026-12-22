@@ -8,13 +8,11 @@ import MarkdownBody from '../../components/MarkdownBody';
 import ShowMoreBox from '../../components/ShowMoreBox';
 import TimeAgo from '../../components/TimeAgo';
 import UserProPic, { GhostUserProPic, UserLink } from '../../components/UserProPic';
-import { LinkOrDiv } from '../../components/Utils';
 import { mfetchjson, stringCount } from '../../helper';
 import { useVoting } from '../../hooks';
 import { replyCommentsAdded } from '../../slices/commentsSlice';
 import { countChildrenReplies } from '../../slices/commentsTree';
 import { loginPromptToggled, snackAlertError } from '../../slices/mainSlice';
-import { userHasSupporterBadge } from '../User';
 import CommentShareButton, { CommentShareDropdownItems } from './CommentShareButton';
 import PostImageGallery from '../../components/PostImageGallery.jsx';
 import Modal from '../../components/Modal';
@@ -197,14 +195,7 @@ const Comment = ({
       const { author } = comment;
       return (
         <div className="post-comment-propic" ref={proPicRef}>
-          <LinkOrDiv
-            href={`/@${author.username}`}
-            isLink={!collapsed}
-            target="_self"
-            useReactRouter
-          >
-            <UserProPic username={author.username} proPic={author.proPic} />
-          </LinkOrDiv>
+          <UserProPic username={author.username} proPic={author.proPic} />
         </div>
       );
     }
@@ -228,14 +219,11 @@ const Comment = ({
         proPic={comment.author ? comment.author.proPic : null}
         proPicGhost={isUsernameHidden}
         showProPic={isMobile && showAuthorProPic}
-        isSupporter={isAuthorSupporter}
         noAtSign={true}
-        noLink={true}
       />
     );
   };
 
-  const isAuthorSupporter = userHasSupporterBadge(comment.author);
   const topDivClassname = 'post-comment' + (showAuthorProPic ? ' has-propics' : '');
   if (collapsed) {
     return (

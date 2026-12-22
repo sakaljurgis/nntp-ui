@@ -171,12 +171,6 @@ const Navbar = ({ offline = false }) => {
               aligned="right"
             >
               <div className="dropdown-list">
-                <Link className="link-reset dropdown-item" to="/settings">
-                  Settings
-                </Link>
-                <Link className="link-reset dropdown-item" to={`/@${user.username}`}>
-                  Profile
-                </Link>
                 {/*<div className="dropdown-item">Darkmode</div>*/}
                 <div className="dropdown-item is-non-reactive">
                   <div className="checkbox">

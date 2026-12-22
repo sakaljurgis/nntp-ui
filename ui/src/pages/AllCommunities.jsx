@@ -13,7 +13,6 @@ import Sidebar from '../components/Sidebar';
 import { FeedItem } from '../slices/feedsSlice';
 import { allCommunitiesSearchQueryChanged, allCommunitiesSortChanged } from '../slices/mainSlice';
 import { SVGClose, SVGSearch } from '../SVGs';
-import { isInfiniteScrollingDisabled } from './Settings/devicePrefs';
 import { getCommunities } from '../api/group';
 
 const AllCommunities = () => {
@@ -117,7 +116,6 @@ const AllCommunities = () => {
             feedId={'all-communities-' + sort}
             onFetch={fetchCommunities}
             onRenderItem={handleRenderItem}
-            infiniteScrollingDisabled={isInfiniteScrollingDisabled()}
             // noMoreItemsText="Nothing to show"
             noMoreItemsText="End of list"
           />
