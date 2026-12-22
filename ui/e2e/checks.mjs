@@ -644,6 +644,12 @@ const T = {
       '/autos/modtools',
       '/@user',
       '/@user/lists',
+      '/about',
+      '/guidelines',
+      '/moderator-guidelines',
+      '/terms',
+      '/privacy-policy',
+      '/markdown_guide',
     ]) {
       const q = await page(path);
       ok(`removed: ${path}`, await q.until(`document.querySelector('.page-notfound')`));

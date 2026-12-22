@@ -8,19 +8,13 @@ import Sidebar from './components/Sidebar';
 import Snacks from './components/Snacks';
 import Elements from './Elements';
 import { useCanonicalTag, useLoading, useWindowWidth } from './hooks';
-import About from './pages/About';
 import AllCommunities from './pages/AllCommunities';
 import AppLoading from './pages/AppLoading';
 import Community from './pages/Community';
-import Guidelines from './pages/Guidelines';
 import Home from './pages/Home';
-import MarkdownGuide from './pages/MarkdownGuide';
-import ModeratorGuidelines from './pages/ModeratorGuidelines';
 import NotFound from './pages/NotFound';
 import Offline from './pages/Offline';
 import Post from './pages/Post';
-import PrivacyPolicy from './pages/PrivacyPolicy';
-import Terms from './pages/Terms';
 import { snackAlert, toggleSidebarOpen } from './slices/mainSlice';
 import { loadGroups } from './api/load-groups';
 
@@ -145,24 +139,6 @@ const AppSwitch = () => {
         </Route>
         <Route exact path="/groups">
           <AllCommunities />
-        </Route>
-        <Route exact path="/about">
-          <About />
-        </Route>
-        <Route exact path="/guidelines">
-          <Guidelines />
-        </Route>
-        <Route exact path="/moderator-guidelines">
-          <ModeratorGuidelines />
-        </Route>
-        <Route exact path="/terms">
-          <Terms />
-        </Route>
-        <Route exact path="/privacy-policy">
-          <PrivacyPolicy />
-        </Route>
-        <Route exact path="/markdown_guide">
-          <MarkdownGuide />
         </Route>
         <Route exact path="/:name">
           <Community />

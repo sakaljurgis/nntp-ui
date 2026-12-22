@@ -5,7 +5,6 @@
 export const siteConfig = {
   siteName: 'OmniNews',
   defaultFeedSort: 'threads',
-  emailContact: '',
   facebookURL: '',
   twitterURL: '',
   instagramURL: '',
