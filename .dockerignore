@@ -1,0 +1,7 @@
+*
+!deploy.sh
+!ui
+ui/node_modules
+ui/dist
+ui/dist-sw
+ui/.env*

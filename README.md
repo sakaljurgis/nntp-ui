@@ -19,8 +19,14 @@ The site name and other settings are in `ui/site.config.ts`.
 
 ## Deployment
 
-Run `./build.sh` and copy the contents of `ui/dist` to the public folder of
-PocketBase (`pb_public`). The app expects the API to be on the same host.
+The app expects the API to be on the same host, so PocketBase serves it from its
+public folder (`pb_public`).
+
+The Docker image builds the app, replaces everything in `/public` with it, and
+then stays idle. Mount the public folder of PocketBase there. In CapRover, that is
+a persistent directory with the same label in both apps.
+
+To deploy by hand, run `./build.sh` and copy the contents of `ui/dist`.
 
 ## License
 
