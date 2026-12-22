@@ -19,7 +19,6 @@ import Elements from './Elements';
 import { isDeviceStandalone, mfetchjson } from './helper';
 import { useCanonicalTag, useLoading, useWindowWidth } from './hooks';
 import About from './pages/About';
-import AdminDashboard from './pages/AdminDashboard';
 import AllCommunities from './pages/AllCommunities';
 import AppLoading from './pages/AppLoading';
 import Community from './pages/Community';
@@ -304,9 +303,6 @@ const AppSwitch = () => {
         <Route exact path="/groups">
           <AllCommunities />
         </Route>
-        <ProtectedRoute path="/admin">
-          <AdminDashboard />
-        </ProtectedRoute>
         <Route exact path="/about">
           <About />
         </Route>

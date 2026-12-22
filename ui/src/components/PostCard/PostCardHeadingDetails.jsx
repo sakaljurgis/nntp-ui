@@ -27,7 +27,6 @@ const PostCardHeadingDetails = ({
     (post.editedAt ? new Date(post.editedAt) - new Date(post.createdAt) > 5 * 60000 : false);
 
   const viewer = useSelector((state) => state.main.user);
-  const viewerAdmin = viewer ? viewer.isAdmin : false;
   const loggedIn = viewer !== null;
 
   const isMobile = useIsMobile();
@@ -57,7 +56,7 @@ const PostCardHeadingDetails = ({
   });
 
   const isAuthorSupporter = userHasSupporterBadge(post.author);
-  const isUsernameGhost = post.userDeleted && !viewerAdmin;
+  const isUsernameGhost = post.userDeleted;
 
   return (
     <div className="post-card-heading-details">
@@ -66,7 +65,6 @@ const PostCardHeadingDetails = ({
         <div className="post-card-heading-by">
           <span>{compact ? null : 'Posted by '}</span>
           <UserLink
-            className={post.userDeleted && viewerAdmin ? 'is-red' : ''}
             username={isUsernameGhost ? 'Ghost' : post.username}
             proPic={post.author ? post.author.proPic : null}
             showProPic={showAuthorProPic}

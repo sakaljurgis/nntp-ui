@@ -13,7 +13,6 @@ const CommentSection = ({
   user,
   focusId,
   isMobile,
-  isAdmin,
   isBanned,
   canVote,
   canComment,
@@ -114,7 +113,6 @@ const CommentSection = ({
           focusId={focusId}
           node={n}
           isMobile={isMobile}
-          isAdmin={isAdmin}
           isBanned={isBanned}
           canVote={canVote}
           canComment={canComment}
@@ -157,7 +155,6 @@ CommentSection.propTypes = {
   user: PropTypes.object,
   focusId: PropTypes.string,
   isMobile: PropTypes.bool.isRequired,
-  isAdmin: PropTypes.bool.isRequired,
   isBanned: PropTypes.bool.isRequired,
   canVote: PropTypes.bool.isRequired,
   canComment: PropTypes.bool.isRequired,

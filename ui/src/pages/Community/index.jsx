@@ -134,9 +134,9 @@ const Community = () => {
         <Link to={`/new?community=${community.name}`} className={'button button-main'}>
           Create post
         </Link>
-        {(community.userMod || (user && user.isAdmin)) && (
+        {community.userMod && (
           <Link className="button" to={`/${name}/modtools`}>
-            {`MOD TOOLS` + (!community.userMod ? ' (ADMIN)' : '')}
+            MOD TOOLS
           </Link>
         )}
       </>

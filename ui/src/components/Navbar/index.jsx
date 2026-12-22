@@ -177,11 +177,6 @@ const Navbar = ({ offline = false }) => {
                 <Link className="link-reset dropdown-item" to={`/@${user.username}`}>
                   Profile
                 </Link>
-                {user.isAdmin && (
-                  <Link className="link-reset dropdown-item" to={`/admin`}>
-                    Admin dashboard
-                  </Link>
-                )}
                 {/*<div className="dropdown-item">Darkmode</div>*/}
                 <div className="dropdown-item is-non-reactive">
                   <div className="checkbox">

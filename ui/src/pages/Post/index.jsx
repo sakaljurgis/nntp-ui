@@ -121,7 +121,7 @@ const Post = () => {
   const [deleteModalOpen, _setDeleteModalOpen] = useState(false);
   const [canDeletePostContent, setCanDeletePostContent] = useState(false);
   const setDeleteModalOpen = (open, deleteAs = 'normal') => {
-    setCanDeletePostContent(Boolean(deleteAs === 'admins' || deleteAs == 'normal'));
+    setCanDeletePostContent(Boolean(deleteAs === 'normal'));
     if (open) {
       setDeleteAs(deleteAs);
     } else {
@@ -193,27 +193,15 @@ const Post = () => {
     if (post) setIsPinned(post.isPinned);
   }, [post]);
 
-  const [isPinnedSite, setIsPinnedSite] = useState(post ? post.isPinnedSite : false);
-  useEffect(() => {
-    if (post) setIsPinnedSite(post.isPinnedSite);
-  }, [post]);
-  const handlePinChange = (e, siteWide) => {
-    const checkedBefore = siteWide ? isPinnedSite : isPinned;
-    const set = (checked) => {
-      if (siteWide) {
-        setIsPinnedSite(checked);
-      } else {
-        setIsPinned(checked);
-      }
-    };
+  const handlePinChange = (e) => {
+    const checkedBefore = isPinned;
+    const set = setIsPinned;
     const checked = e.target.checked;
     set(checked);
     (async () => {
       try {
         const res = await mfetch(
-          `/api/posts/${post.publicId}?action=${checked ? 'pin' : 'unpin'}&siteWide=${
-            siteWide ? 'true' : 'false'
-          }`,
+          `/api/posts/${post.publicId}?action=${checked ? 'pin' : 'unpin'}&siteWide=false`,
           { method: 'PUT' }
         );
         if (!res.ok) {
@@ -237,27 +225,8 @@ const Post = () => {
     })();
   };
 
-  const handleAnnounce = async () => {
-    if (!confirm('Are you sure? This will send a notification to all users.')) {
-      return;
-    }
-    try {
-      const res = await mfetch(`/api/posts/${post.publicId}?action=announce`, { method: 'PUT' });
-      if (!res.ok) {
-        if (res.status === 409) {
-          dispatch(snackAlert('Already announced'));
-        } else {
-          throw new Error(await res.text());
-        }
-      }
-    } catch (error) {
-      dispatch(snackAlertError(error));
-    }
-  };
-
   const isMobile = useIsMobile();
   const loggedIn = user !== null;
-  const isAdmin = loggedIn && user.isAdmin;
   const bannedFrom = useSelector((state) => state.main.bannedFrom);
 
   if (postLoading !== 'loaded' || !post) {
@@ -489,71 +458,12 @@ const Post = () => {
                             id={'ch-pin-m'}
                             type="checkbox"
                             checked={isPinned}
-                            onChange={(e) => handlePinChange(e, false)}
+                            onChange={(e) => handlePinChange(e)}
                             disabled={post.deleted && !isPinned}
                           />
                           <label htmlFor={'ch-pin-m'}>Pinned</label>
                         </div>
                       </div>
-                    </div>
-                  </Dropdown>
-                )}
-                {isAdmin && (
-                  <Dropdown target={<button className="button-red">Admin actions</button>}>
-                    <div className="dropdown-list">
-                      <button
-                        className="button-clear dropdown-item"
-                        onClick={() => alert(`ID: ${post.id}`)}
-                      >
-                        ID
-                      </button>
-                      <button
-                        className="button-clear dropdown-item"
-                        onClick={() => handleLock('admins')}
-                      >
-                        {isLocked ? 'Unlock' : 'Lock'}
-                      </button>
-                      <button
-                        className="button-clear dropdown-item"
-                        onClick={() => setDeleteModalOpen(true, 'admins')}
-                        disabled={post.deleted}
-                      >
-                        Delete
-                      </button>
-                      <button
-                        className="button-clear dropdown-item"
-                        onClick={() => setDeleteContentModalOpen(true, 'admins')}
-                        disabled={!post.deleted || post.deletedContent}
-                      >
-                        {deletePostContentButtonText}
-                      </button>
-                      <div className="dropdown-item is-non-reactive">
-                        <div className="checkbox">
-                          <input
-                            id={'ch-user-group-a'}
-                            type="checkbox"
-                            checked={userGroup === 'admins' ? true : false}
-                            onChange={(e) => setUserGroup(e.target.checked ? 'admins' : 'normal')}
-                            disabled={!postOwner}
-                          />
-                          <label htmlFor={'ch-user-group-a'}>Speaking officially</label>
-                        </div>
-                      </div>
-                      <div className="dropdown-item is-non-reactive">
-                        <div className="checkbox">
-                          <input
-                            id={'ch-pin-a'}
-                            type="checkbox"
-                            checked={isPinnedSite}
-                            onChange={(e) => handlePinChange(e, true)}
-                            disabled={post.deleted && !isPinnedSite}
-                          />
-                          <label htmlFor={'ch-pin-a'}>Pinned</label>
-                        </div>
-                      </div>
-                      <button className="button-clear dropdown-item" onClick={handleAnnounce}>
-                        Announce
-                      </button>
                     </div>
                   </Dropdown>
                 )}
@@ -588,7 +498,6 @@ const Post = () => {
                     user={user}
                     focusId={commentId}
                     isMobile={isMobile}
-                    isAdmin={isAdmin}
                     isBanned={isBanned}
                     canVote={canVote}
                     canComment={canComment}

@@ -42,7 +42,6 @@ const Comment = ({
   focusId,
   node,
   isMobile = false,
-  isAdmin,
   isBanned,
   canVote,
   canComment,
@@ -280,7 +279,7 @@ const Comment = ({
     const commentAuthorId = comment.userDeleted ? comment.userGhostId : comment.userId;
     return postAuthorId === commentAuthorId;
   })();
-  const isUsernameHidden = purged || mutedUserHidden || (comment.userDeleted && !isAdmin);
+  const isUsernameHidden = purged || mutedUserHidden || (comment.userDeleted);
   let username = comment.username;
   if (isUsernameHidden) {
     if (comment.isAuthorMuted) {
@@ -440,33 +439,6 @@ const Comment = ({
             </div>
           </div>
         )}
-      </>
-    );
-  };
-
-  const getAdminActionsItems = () => {
-    const checkboxId = `ch-admins-${comment.id}`;
-    return (
-      <>
-        <div className="dropdown-item" onClick={() => setConfirmDeleteOpen(true, 'admins')}>
-          Delete
-        </div>
-        {user.id === comment.userId && (
-          <div className="dropdown-item is-non-reactive">
-            <div className="checkbox">
-              <input
-                id={checkboxId}
-                type="checkbox"
-                checked={comment.userGroup === 'admins' ? true : false}
-                onChange={(e) => setUserGroup(e.target.checked ? 'admins' : 'normal')}
-              />
-              <label htmlFor={checkboxId}>Speaking officially</label>
-            </div>
-          </div>
-        )}
-        <div className="dropdown-item" onClick={() => alert(`ID: ${comment.id}`)}>
-          Comment ID
-        </div>
       </>
     );
   };
@@ -679,16 +651,10 @@ const Comment = ({
                       Save to list
                     </div>
                   )}
-                  {isAdmin && (
-                    <>
-                      <div className="dropdown-item is-topic">Admin actions</div>
-                      {getAdminActionsItems()}
-                    </>
-                  )}
-                  {(isAdmin || userMod) && (
+                  {userMod && (
                     <>
                       <div className="dropdown-item is-topic">Mod actions</div>
-                      {getModActionsItems(!userMod)}
+                      {getModActionsItems()}
                     </>
                   )}
                 </div>
@@ -714,16 +680,6 @@ const Comment = ({
               {loggedIn && (
                 <button className="button-text" onClick={handleSave}>
                   Save
-                </button>
-              )}
-              {isAdmin && (
-                <Dropdown target={<button className="button-text">Admin actions</button>}>
-                  <div className="dropdown-list">{getAdminActionsItems()}</div>
-                </Dropdown>
-              )}
-              {isAdmin && !userMod && (
-                <button className="button-text" style={{ color: 'rgb(var(--base-8))' }}>
-                  Mod actions
                 </button>
               )}
               {userMod && (
@@ -758,7 +714,6 @@ const Comment = ({
               focusId={focusId}
               node={n}
               isMobile={isMobile}
-              isAdmin={isAdmin}
               isBanned={isBanned}
               canVote={canVote}
               canComment={canComment}
@@ -787,7 +742,6 @@ Comment.propTypes = {
   node: PropTypes.object.isRequired,
   isMobile: PropTypes.bool,
   isRoot: PropTypes.bool,
-  isAdmin: PropTypes.bool.isRequired,
   isBanned: PropTypes.bool.isRequired,
   canVote: PropTypes.bool.isRequired,
   canComment: PropTypes.bool.isRequired,
