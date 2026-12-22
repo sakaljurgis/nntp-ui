@@ -8,6 +8,9 @@ export type Group = {
   last: number;
 }
 
+// All groups have it, so it isn't shown
+const groupPrefix = 'omnitel.';
+
 export const communitiesById = new Map<string, Community>();
 
 export async function getGroups() {
@@ -52,6 +55,16 @@ export async function getCommunity(communityId: string) {
   return communitiesById.get(communityId);
 }
 
+/** The name of the group on the news server */
+export async function getFullGroupName(communityId: string) {
+  const community = await getCommunity(communityId);
+  if (!community) {
+    throw new Error('Group not found');
+  }
+
+  return groupPrefix + community.name;
+}
+
 export async function fetchCommunity(communityName: string) {
   const communities = await getCommunities();
   const community = communities.find((community) => community.name === communityName);
@@ -66,7 +79,7 @@ export async function fetchCommunity(communityName: string) {
 
 export function mapGroupToCommunity(group: Group): Community {
   const communityId = group.id;
-  const communityName = group.name.replace('omnitel.', '');
+  const communityName = group.name.replace(groupPrefix, '');
 
   const community: Community = {
     id: communityId,

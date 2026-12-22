@@ -6,11 +6,9 @@ import { useHistory } from 'react-router-dom/cjs/react-router-dom.min';
 import Feed from '../components/Feed';
 import { MemorizedPostCard } from '../components/PostCard/PostCard';
 import SelectBar from '../components/SelectBar';
-import { mfetchjson } from '../helper';
 import { useCanonicalTag } from '../hooks';
 import { isInfiniteScrollingDisabled } from '../pages/Settings/devicePrefs';
 import { FeedItem, feedReloaded } from '../slices/feedsSlice';
-import WelcomeBanner from './WelcomeBanner';
 import { fetchPosts } from "../api/posts";
 import { communitiesById } from "../api/group";
 
@@ -122,7 +120,8 @@ const PostsFeed = ({ feedType = 'all', communityId = null }) => {
   const feedId = `${baseURL}?${urlParams.toString()}`; // api endpoint.
 
   useEffect(() => {
-    dispatch(feedReloaded(feedId));
+    // Search results are kept, so that going back to them doesn't lose the place
+    if (!q) dispatch(feedReloaded(feedId));
   }, [dispatch, q]);
 
   // Only called on button clicks (not history API changes)
@@ -168,7 +167,8 @@ const PostsFeed = ({ feedType = 'all', communityId = null }) => {
     }
   }
   if (q) {
-    name = `Search for "${truncateText(q, maxSearchNameLength)}"`;
+    const group = communityId ? ` in ${name}` : '';
+    name = `Search for "${truncateText(q, maxSearchNameLength)}"${group}`;
   }
 
   const handleFetch = async (next) => {
@@ -176,8 +176,6 @@ const PostsFeed = ({ feedType = 'all', communityId = null }) => {
     if (next) {
       params.set('next', next);
     }
-    const url = `${baseURL}?${params.toString()}`;
-    // const res = await mfetchjson(url);
     const res = await fetchPosts(params);
     const feedItems = (res.posts ?? []).map((post) => new FeedItem(post, 'post', post.publicId));
     return {
@@ -189,14 +187,21 @@ const PostsFeed = ({ feedType = 'all', communityId = null }) => {
   return (
     <div className="posts-feed">
       {/*<PostsFilterBar name={name} sort={sort} onChange={handleSortChange} />*/}
-      <SelectBar name={name} options={sortOptions} value={sort} onChange={handleSortChange} />
+      <SelectBar
+        name={name}
+        options={q ? [] : sortOptions}
+        value={sort}
+        onChange={handleSortChange}
+      />
       <Feed
+        // Without it, a feed doesn't load when the previous one is still loading
+        key={feedId}
         feedId={feedId}
         compact={compact}
         onFetch={handleFetch}
         onRenderItem={handleRenderItem}
-        // banner={!loggedIn ? <WelcomeBanner className="is-m is-in-feed" /> : null}
-        banner={null}
+        noMoreItemsText={q ? 'No more results' : undefined}
+        emptyItemsText={q ? 'Nothing found' : undefined}
         infiniteScrollingDisabled={isInfiniteScrollingDisabled()}
       />
     </div>

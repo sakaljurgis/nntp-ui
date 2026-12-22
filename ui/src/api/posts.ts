@@ -1,5 +1,6 @@
 import { pb } from './client.ts';
 import { Post } from '../serverTypes.ts';
+import { getFullGroupName } from './group.ts';
 import { mapThreadToPost } from './post-mapper';
 
 export type Thread = {
@@ -22,46 +23,66 @@ export type Thread = {
   }
 }
 
-export const fetchPosts = async (params: URLSearchParams) => {
-  // TODO - if there is no next, do not report next (prob mapper?)
-  const sort = params.get('sort') === 'replies' ? '-lastReplyDate' : '-date';
-  const page = Number(params.get('next')) || 1;
+const PAGE_SIZE = 10;
+
+type SearchResult = {
+  hits: { id: string }[];
+}
+
+type PostsPage = {
+  posts: Post[];
+  next: string | null;
+}
+
+export const fetchPosts = async (params: URLSearchParams): Promise<PostsPage> => {
+  const query = params.get('q');
   const groupId = params.get('communityId');
+  const next = Number(params.get('next'));
 
-  let filter = groupId
-    ? `isRoot=true&&groups.id?="${groupId}"`
-    : 'isRoot=true&&(groups.name!="omnitel.test"||groups:length>1)';
-
-  // TODO - add faceting to search in groups
-  // TODO - proper pagination
-  if (params.has('q') && params.get('q')) {
-    try {
-      const searchResult = await pb.send('/search', {
-        query: { q: params.get('q') },
-      });
-
-      if (searchResult.hits.length > 0) {
-        filter = searchResult.hits.map((hit: { id: string }) => `id="${hit.id}"`).join(' || ');
-      }
-    } catch (e) {
-      return {
-        next: null,
-        posts: [],
-      };
-    }
+  if (query) {
+    return searchPosts(query, groupId, next || 0);
   }
 
-  const threads = await pb.collection<Thread>('articles').getList(page, 10, {
-    filter,
-    sort,
-  });
-
-  const posts: Promise<Post>[] = threads.items.map((thread): Promise<Post> => {
-    return mapThreadToPost(thread);
+  const threads = await pb.collection<Thread>('articles').getList(next || 1, PAGE_SIZE, {
+    filter: groupId
+      ? `isRoot=true&&groups.id?="${groupId}"`
+      : 'isRoot=true&&(groups.name!="omnitel.test"||groups:length>1)',
+    sort: params.get('sort') === 'replies' ? '-lastReplyDate' : '-date',
+    // By default a request is cancelled when another one is sent to the same path
+    requestKey: null,
   });
 
   return {
-    next: threads.page >= threads.totalPages ? null : page + 1,
-    posts: await Promise.all(posts),
+    next: threads.page >= threads.totalPages ? null : String(threads.page + 1),
+    posts: await Promise.all(threads.items.map((thread) => mapThreadToPost(thread))),
+  };
+}
+
+/** The best matches are first */
+async function searchPosts(query: string, groupId: string | null, offset: number): Promise<PostsPage> {
+  const { hits } = await pb.send<SearchResult>('/search', {
+    query: {
+      q: query,
+      limit: PAGE_SIZE,
+      offset,
+      group: groupId ? await getFullGroupName(groupId) : undefined,
+    },
+    requestKey: null,
+  });
+  if (hits.length === 0) {
+    return { next: null, posts: [] };
+  }
+
+  // The search index doesn't have everything that is shown
+  const threads = await pb.collection<Thread>('articles').getFullList({
+    filter: hits.map((hit) => `id="${hit.id}"`).join('||'),
+    requestKey: null,
+  });
+  const threadsById = new Map(threads.map((thread) => [thread.id, thread]));
+  const found = hits.flatMap((hit) => threadsById.get(hit.id) ?? []);
+
+  return {
+    next: hits.length < PAGE_SIZE ? null : String(offset + PAGE_SIZE),
+    posts: await Promise.all(found.map((thread) => mapThreadToPost(thread))),
   };
 }

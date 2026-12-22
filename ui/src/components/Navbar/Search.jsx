@@ -1,10 +1,10 @@
 import PropTypes from 'prop-types';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { onKeyEnter } from '../../helper';
 import { ButtonSearch } from '../Button';
 import { useHistory, useLocation } from 'react-router-dom';
 
-const Search = ({ autoFocus = false }) => {
+const Search = ({ autoFocus = false, placeholder = 'Search' }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const history = useHistory();
   const location = useLocation();
@@ -30,25 +30,10 @@ const Search = ({ autoFocus = false }) => {
   }, [location.search]);
 
   const handleSearch = () => {
-    // const q = searchQuery.trim();
-    // const path = location.pathname;
-    // const query = new URLSearchParams(location.search);
-    // query.set('q', q);
-    //
-    // if (!q) {
-    //   query.delete('q');
-    // }
-    //
-    // history.push(`${path}?${query.toString()}`);
-
-
     const q = searchQuery.trim();
-    const path = location.pathname;
-    history.push(`${path}?q=${q}`);
+    const search = q ? `?${new URLSearchParams({ q })}` : '';
+    history.push(location.pathname + search);
   };
-  const linkRef = useCallback((node) => {
-    if (node !== null) setTimeout(() => node.focus(), 10);
-  });
 
   return (
     <>
@@ -57,7 +42,7 @@ const Search = ({ autoFocus = false }) => {
           autoFocus={autoFocus}
           ref={inputRef}
           type="text"
-          placeholder="Search"
+          placeholder={placeholder}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           onKeyDown={(e) => onKeyEnter(e, handleSearch)}
@@ -71,6 +56,7 @@ const Search = ({ autoFocus = false }) => {
 
 Search.propTypes = {
   autoFocus: PropTypes.bool,
+  placeholder: PropTypes.string,
 };
 
 export default Search;
