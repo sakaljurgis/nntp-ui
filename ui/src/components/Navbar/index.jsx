@@ -5,15 +5,9 @@ import { useLocation } from 'react-router-dom';
 import Link from '../../components/Link';
 import { kRound, mfetch, onKeyEnter, stringCount } from '../../helper';
 import { mobileBreakpointWidth, useTheme, useWindowWidth } from '../../hooks';
-import { clearNotificationsLocalStorage } from '../../PushNotifications';
-import {
-  notificationsReloaded,
-  snackAlert,
-  snackAlertError,
-  toggleSidebarOpen,
-} from '../../slices/mainSlice';
+import { snackAlert, snackAlertError, toggleSidebarOpen } from '../../slices/mainSlice';
 import { homeReloaded } from '../../views/PostsFeed';
-import { ButtonHamburger, ButtonNotifications } from '../Button';
+import { ButtonHamburger } from '../Button';
 import Dropdown from '../Dropdown';
 import Search from './Search';
 
@@ -24,10 +18,8 @@ const Navbar = ({ offline = false }) => {
   const loggedIn = user !== null;
 
   const homeFeed = loggedIn ? user.homeFeed : 'all';
-  const notifsNewCount = useSelector((state) => state.main.notifications.newCount);
 
   const handleLogout = async () => {
-    clearNotificationsLocalStorage();
     try {
       const res = await mfetch('/api/_login?action=logout', {
         method: 'POST',
@@ -52,11 +44,6 @@ const Navbar = ({ offline = false }) => {
   };
 
   const location = useLocation();
-  const handleNotifIconClick = () => {
-    if (location.pathname === '/notifications') {
-      dispatch(notificationsReloaded());
-    }
-  };
 
   // Only enable background blur when scrolled down.
   const supportsBlur = () => window.CSS && window.CSS.supports('backdrop-filter', 'blur(10px)');
@@ -146,11 +133,6 @@ const Navbar = ({ offline = false }) => {
           {/*  </>*/}
           {/*)}*/}
           {/*<ButtonSearch />*/}
-          {loggedIn && (
-            <Link to="/notifications" onClick={handleNotifIconClick}>
-              <ButtonNotifications count={notifsNewCount} />
-            </Link>
-          )}
           {loggedIn && (
             <Dropdown
               className="navbar-profile"

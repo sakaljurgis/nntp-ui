@@ -9,7 +9,6 @@ import Chat from './components/Chat';
 import LoginPrompt from './components/LoginPrompt';
 import Modal from './components/Modal';
 import Navbar from './components/Navbar';
-import NotificationsView from './components/Navbar/NotificationsView';
 import Sidebar from './components/Sidebar';
 import Signup from './components/Signup';
 import Snacks from './components/Snacks';
@@ -30,15 +29,12 @@ import Offline from './pages/Offline';
 import Post from './pages/Post';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import Terms from './pages/Terms';
-import PushNotifications from './PushNotifications';
 import {
   initialFieldsSet,
   loginModalOpened,
-  markNotificationAsSeen,
   signupModalOpened,
   snackAlert,
   toggleSidebarOpen,
-  userLoggedIn,
 } from './slices/mainSlice';
 import LoginForm from './views/LoginForm';
 import { fetchInitial } from './api/initial';
@@ -128,23 +124,6 @@ const App = () => {
     f();
   }, [isOnline]);
 
-  // Check if there're new notifications every 5 secs.
-  const user = useSelector((state) => state.main.user);
-  const loggedIn = user !== null;
-  useEffect(() => {
-    if (loggedIn) {
-      const timerId = setInterval(async () => {
-        try {
-          const rUser = await mfetchjson(`/api/_user`);
-          dispatch(userLoggedIn(rUser));
-        } catch (error) {
-          console.error(error);
-        }
-      }, 5000);
-      return () => clearInterval(timerId);
-    }
-  }, [loggedIn]);
-
   const width = useWindowWidth();
   const chatOpen = useSelector((state) => state.main.chatOpen);
   const sidebarOpen = useSelector((state) => state.main.sidebarOpen);
@@ -165,9 +144,7 @@ const App = () => {
     }
   }, [sidebarOpen]);
 
-  const notifsNewCount = useSelector((state) => state.main.notifications.newCount);
-  const notifsNewCountStr = notifsNewCount > 0 ? `(${notifsNewCount}) ` : '';
-  const titleTemplate = `${notifsNewCountStr} %s - ${import.meta.env.VITE_SITENAME}`;
+  const titleTemplate = `%s - ${import.meta.env.VITE_SITENAME}`;
 
   const loginModalOpen = useSelector((state) => state.main.loginModalOpen);
   const signupModalOpen = useSelector((state) => state.main.signupModalOpen);
@@ -183,15 +160,6 @@ const App = () => {
     if (isOnline) setShowOfflinePage(false);
   }, [isOnline]);
 
-
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const notifId = params.get('fromNotif');
-    if (notifId) {
-      dispatch(markNotificationAsSeen(notifId));
-    }
-  }, [location, dispatch]);
-
   if (!isOnline && showOfflinePage) {
     return <Offline />;
   }
@@ -204,17 +172,13 @@ const App = () => {
 
   return (
     <>
-      <Helmet
-        defaultTitle={`${notifsNewCountStr} ${import.meta.env.VITE_SITENAME}`}
-        titleTemplate={titleTemplate}
-      >
+      <Helmet defaultTitle={import.meta.env.VITE_SITENAME} titleTemplate={titleTemplate}>
         <meta property="og:site_name" content={import.meta.env.VITE_SITENAME} />
       </Helmet>
       <ScrollToTop />
       <CanonicalTag />
       <Navbar />
       <AppUpdate />
-      <PushNotifications />
       {width <= tabletBreakpoint && <Sidebar isMobile />}
       {sidebarOpen && (
         <div
@@ -257,11 +221,6 @@ const AppSwitch = () => {
           <Search />
         </Route>
         */}
-        <ProtectedRoute path="/notifications">
-          <div className="page-content page-notifications wrap">
-            <NotificationsView />
-          </div>
-        </ProtectedRoute>
         <Route exact path="/login">
           <Login />
         </Route>

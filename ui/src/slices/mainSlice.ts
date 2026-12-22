@@ -1,7 +1,7 @@
 import { ThunkDispatch } from 'redux-thunk';
 import { APIError, mfetch, mfetchjson } from '../helper';
 import { getDevicePreference, setDevicePreference } from '../devicePrefs';
-import { CommunitiesSort, Community, Mute, Mutes, Notification, User } from '../serverTypes';
+import { CommunitiesSort, Community, Mute, Mutes, User } from '../serverTypes';
 import { AppDispatch, RootState, UnknownAction } from '../store';
 import { communitiesAdded } from './communitiesSlice';
 
@@ -11,30 +11,20 @@ export interface Alert {
   timer?: number;
 }
 
-export interface NotificationsResponse {
-  count: number;
-  newCount: number;
-  items: Notification[] | null;
-  next: string;
-}
-
 export interface InitialValues {
   signupsDisabled: boolean;
   user: User | null;
   communities: Community[];
   noUsers: number;
-  vapidPublicKey: string;
   mutes: Mutes;
 }
 
 export interface MainState {
   user: User | null; // If null, user is not logged in.
-  vapidPublicKey: string | null; // The applicationServerKey for the Web Push API.
   appInstallButton: {
     show: boolean;
     deferredPrompt: unknown;
   };
-  notifications: NotificationsResponse & { loaded: boolean };
   chatOpen: boolean;
   sidebarCommunities: Community[];
   allCommunities: {
@@ -56,22 +46,12 @@ export interface MainState {
   allCommunitiesSearchQuery: string;
 }
 
-const initialNotifications = {
-  loaded: false,
-  items: [],
-  next: '',
-  count: 0,
-  newCount: 0,
-};
-
 const initialState: MainState = {
   user: null,
-  vapidPublicKey: null,
   appInstallButton: {
     show: false,
     deferredPrompt: undefined,
   },
-  notifications: initialNotifications,
   chatOpen: false,
   sidebarCommunities: [],
   allCommunities: {
@@ -104,7 +84,6 @@ export default function mainReducer(
     case 'main/initialValuesAdded': {
       const payload = action.payload as InitialValues;
       const values = {
-        vapidPublicKey: payload.vapidPublicKey,
         noUsers: payload.noUsers,
         signupsDisabled: payload.signupsDisabled,
       };
@@ -124,10 +103,6 @@ export default function mainReducer(
       return {
         ...state,
         user,
-        notifications: {
-          ...state.notifications,
-          newCount: user.notificationsNewCount,
-        },
       };
     }
     case 'main/userLoggedOut': {
@@ -174,107 +149,6 @@ export default function mainReducer(
       return {
         ...state,
         loginPromptOpen: !state.loginPromptOpen,
-      };
-    }
-    case 'main/notificationsLoaded': {
-      const obj = action.payload as NotificationsResponse;
-      return {
-        ...state,
-        notifications: {
-          ...state.notifications,
-          loaded: true,
-          items: obj.items || [],
-          next: obj.next,
-          count: obj.count,
-          newCount: obj.newCount,
-        },
-      };
-    }
-    case 'main/notificationsUpdated': {
-      const payload = action.payload as NotificationsResponse;
-      return {
-        ...state,
-        notifications: {
-          ...state.notifications,
-          loaded: true,
-          items: [...state.notifications.items!, ...(payload.items || [])],
-          next: payload.next,
-          count: payload.count,
-          newCount: payload.newCount,
-        },
-      };
-    }
-    case 'main/notificationsNewCountReset': {
-      return {
-        ...state,
-        notifications: {
-          ...state.notifications,
-          newCount: 0,
-        },
-      };
-    }
-    case 'main/notificationsAllSeen': {
-      const type = action.payload; // string
-      return {
-        ...state,
-        notifications: {
-          ...state.notifications,
-          items: state.notifications.items!.map((item) => {
-            return { ...item, seen: type === '' ? true : item.type === type ? true : item.seen };
-          }),
-        },
-      };
-    }
-    case 'main/notificationsAllDeleted': {
-      return {
-        ...state,
-        notifications: { ...initialNotifications, loaded: true },
-      };
-    }
-    case 'main/notificationsDeleted': {
-      const payload = action.payload as Notification;
-      return {
-        ...state,
-        notifications: {
-          ...state.notifications,
-          count: state.notifications.count--,
-          items: state.notifications.items!.filter((item) => item.id !== payload.id),
-        },
-      };
-    }
-    case 'main/notificationSeen': {
-      const { notifId, seen } = action.payload as { notifId: number; seen: boolean };
-      const newItems: Notification[] = [];
-      state.notifications.items!.forEach((item) => {
-        if (item.id === notifId) {
-          newItems.push({
-            ...item,
-            seen: seen,
-            seenAt: seen ? new Date().toISOString() : null,
-          });
-        } else {
-          newItems.push(item);
-        }
-      });
-      return {
-        ...state,
-        user: {
-          ...state.user!,
-          notificationsNewCount: 0,
-        },
-        notifications: {
-          ...state.notifications,
-          items: newItems,
-        },
-      };
-    }
-    case 'main/notificationsReloaded': {
-      return {
-        ...state,
-        notifications: {
-          ...state.notifications,
-          loaded: false,
-        },
       };
     }
     case 'main/toggleSidebarOpen': {
@@ -448,70 +322,6 @@ export const loginPromptToggled = () => {
 
 export const toggleSidebarOpen = () => {
   return { type: 'main/toggleSidebarOpen' };
-};
-
-export const notificationsLoaded = (notifications: NotificationsResponse) => {
-  return {
-    type: 'main/notificationsLoaded',
-    payload: notifications,
-  };
-};
-
-export const notificationsUpdated = (notification: NotificationsResponse) => {
-  return {
-    type: 'main/notificationsUpdated',
-    payload: notification,
-  };
-};
-
-const closePushNotification = async (notifId: string | number) => {
-  if (!('serviceWorker' in navigator)) {
-    return;
-  }
-  const reg = await navigator.serviceWorker.ready;
-  const notifs = await reg.getNotifications();
-  notifs.filter((notif) => notif.data.notificationId === notifId).forEach((notif) => notif.close());
-};
-
-export const markNotificationAsSeen =
-  (notif: Notification | string | number, seen = true) =>
-  async (dispatch: AppDispatch) => {
-    const notifId = typeof notif === 'object' ? notif.id : notif;
-    const errMsg = 'Error marking notification as seen: ';
-    try {
-      await mfetchjson(
-        `/api/notifications/${notifId}?render=true&format=html&action=markAsSeen&seen=${seen ? 'true' : 'false'}`,
-        {
-          method: 'PUT',
-        }
-      );
-      dispatch({ type: 'main/notificationSeen', payload: { notifId: notifId, seen } });
-      if (seen) {
-        await closePushNotification(notifId);
-      }
-    } catch (err) {
-      console.error(errMsg, err);
-    }
-  };
-
-export const notificationsNewCountReset = () => {
-  return { type: 'main/notificationsNewCountReset' };
-};
-
-export const notificationsAllSeen = (type = '') => {
-  return { type: 'main/notificationsAllSeen', payload: type };
-};
-
-export const notificationsAllDeleted = () => {
-  return { type: 'main/notificationsAllDeleted' };
-};
-
-export const notificationsDeleted = (notification: Notification) => {
-  return { type: 'main/notificationsDeleted', payload: notification };
-};
-
-export const notificationsReloaded = () => {
-  return { type: 'main/notificationsReloaded' };
 };
 
 export const signupModalOpened = (open = true) => {

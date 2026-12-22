@@ -8,7 +8,6 @@ export const fetchInitial = async () => {
     user: null,
     communities: await getCommunities(),
     noUsers: 0,
-    vapidPublicKey: '',
     mutes: {
       communityMutes: [],
       userMutes: [],

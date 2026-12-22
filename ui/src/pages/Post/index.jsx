@@ -34,7 +34,6 @@ const Post = () => {
   const history = useHistory();
 
   const location = useLocation();
-  const fromNotifications = Boolean(location.state ? location.state.fromNotifications : false);
 
   const user = useSelector(
     (state) => state.main.user,
@@ -53,7 +52,6 @@ const Post = () => {
   const shouldCommentsLoad = () => {
     if (!(comments && post)) return true;
     const isPop = history.action === 'POP';
-    if (fromNotifications) return !isPop;
     if (post.fetchedAt > comments.fetchedAt) return !isPop;
     return false;
   };
@@ -62,7 +60,7 @@ const Post = () => {
   );
   const [communityLoading, setCommunityLoading] = useState(community ? 'loaded' : 'loading');
   useEffect(() => {
-    if (post && !shouldCommentsLoad() && community && !fromNotifications) {
+    if (post && !shouldCommentsLoad() && community) {
       return;
     }
     const fetchCommunity = !community;
