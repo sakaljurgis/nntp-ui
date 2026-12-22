@@ -404,6 +404,8 @@ const T = {
     await sleep(1200);
     ok('place: Home loads new posts', lists() === n + 1, `${lists() - n}`);
     ok('place: Home goes to the top', (await p.ev('scrollY')) < 50, await p.ev('scrollY'));
+    // While it's still loading, the logo doesn't have to load anything.
+    await p.until(loaded);
     await p.ev('scrollBy(0,900)');
     await sleep(300);
     const m = lists();
@@ -602,6 +604,137 @@ const T = {
     ok(
       'layout: dark theme',
       await p.ev(`document.documentElement.classList.contains('theme-dark')`)
+    );
+    return p;
+  },
+  async read() {
+    const p = await page('/?q=benzinas');
+    await p.until(loaded);
+    const card = (id) => `document.querySelector('.feed a[href$="/${id}"]').closest('.post-card')`;
+    const id = await p.ev(
+      `[...document.querySelectorAll('.feed .post-card')].find((c)=>/\\b([5-9]|\\d\\d+) replies/.test(c.querySelector('.post-card-bottom').textContent)).querySelector('.post-card-title-main').getAttribute('href').split('/').pop()`
+    );
+    ok(
+      'read: nothing is marked at first',
+      !(await p.ev(`document.querySelector('.feed .is-read, .feed .post-card-new')`))
+    );
+    const open = async () => {
+      await p.ev(`${card(id)}.querySelector('.post-card-title-main').click()`);
+      await p.until(`document.querySelector('.page-post .post-comment')`);
+      await p.until(`localStorage.getItem('readThreads')?.includes('${id}')`);
+      await sleep(800);
+    };
+    const back = async () => {
+      await p.ev('history.back()');
+      await p.until(loaded);
+      await p.until(`document.querySelector('.feed a[href$="/${id}"]')`);
+      await sleep(300);
+    };
+    await open();
+    ok(
+      'read: no new replies on the first visit',
+      !(await p.ev(`document.querySelector('.is-new, .new-replies-button')`))
+    );
+    await back();
+    ok('read: an opened thread is dimmed', await p.ev(`${card(id)}.classList.contains('is-read')`));
+
+    // As if the last 3 replies weren't there on the previous visit.
+    const newest = await p.ev(
+      `fetch('/api/collections/articles/records?perPage=4&sort=-created&fields=created&filter='+encodeURIComponent('thread="${id}"')).then((r)=>r.json()).then((r)=>r.items[3].created)`
+    );
+    await p.ev(
+      `(()=>{const t=JSON.parse(localStorage.getItem('readThreads'));t['${id}'].replies-=3;t['${id}'].newest='${newest}';localStorage.setItem('readThreads',JSON.stringify(t));location.reload()})()`
+    );
+    await sleep(500);
+    await p.until(`document.querySelector('.feed a[href$="/${id}"]')`);
+    ok(
+      'read: the number of new replies',
+      await p.until(`${card(id)}.querySelector('.post-card-new')?.textContent==='3 new'`)
+    );
+    ok(
+      'read: not dimmed with new replies',
+      await p.ev(`!${card(id)}.classList.contains('is-read')`)
+    );
+    await p.shot('read-feed');
+    await open();
+    ok(
+      'read: new replies are highlighted',
+      await p.until(`document.querySelectorAll('.post-comment-text.is-new').length===3`)
+    );
+    const seen = [];
+    for (let i = 0; i < 4; i++) {
+      await p.ev(`document.querySelector('.new-replies-button').click()`);
+      await sleep(200);
+      seen.push(
+        await p.ev(
+          `[...document.querySelectorAll('.post-comment-text.is-new')].map((e)=>Math.round(e.closest('.post-comment').getBoundingClientRect().top)).join()`
+        )
+      );
+      if (i === 0) await p.shot('read-thread');
+    }
+    const tops = seen.map((s) => s.split(',').map(Number));
+    ok(
+      'read: the button goes to each new reply',
+      tops.slice(0, 3).every((t, i) => t[i] > 0 && t[i] < 1000),
+      seen.join(' | ')
+    );
+    ok('read: and then to the first one', seen[3] === seen[0], seen[3]);
+    await back();
+    ok(
+      'read: dimmed again after reading',
+      await p.until(`${card(id)}.classList.contains('is-read')`)
+    );
+    return p;
+  },
+  async jump() {
+    const id = '2h3n4vaw4ay06w5';
+    const p = await page('/groups');
+    await p.until(`document.querySelector('.page-content')`);
+    // As if the last 12 replies weren't there on the previous visit.
+    await p.ev(
+      `fetch('/api/collections/articles/records?perPage=13&sort=-created&fields=created&filter='+encodeURIComponent('thread="${id}"')).then((r)=>r.json()).then((r)=>{localStorage.setItem('readThreads',JSON.stringify({'${id}':{replies:259,newest:r.items[12].created}}));location.href='/autos/post/${id}'})`
+    );
+    await p.until(`document.querySelector('.new-replies-button')`, 20000);
+    const count = Number.parseInt(
+      await p.ev(`document.querySelector('.new-replies-button').textContent`)
+    );
+    const ids = [];
+    for (let i = 0; i <= count; i++) {
+      await p.ev(`document.querySelector('.new-replies-button').click()`);
+      await sleep(i === 0 ? 3000 : 250);
+      ids.push(
+        await p.ev(
+          `[...document.querySelectorAll('.post-comment-text.is-new')].map((e)=>e.closest('.post-comment')).find((e)=>Math.abs(e.getBoundingClientRect().top-100)<3)?.id ?? 'none at '+scrollY`
+        )
+      );
+    }
+    await p.shot('jump');
+    ok(
+      'jump: goes to each new reply',
+      count === 12 && new Set(ids.slice(0, count)).size === count && !ids.join().includes('none'),
+      `${count}: ${ids.join()}`
+    );
+    ok('jump: starts again after the last one', ids[count] === ids[0]);
+    ok(
+      'jump: the button can be clicked',
+      await p.ev(
+        `(()=>{const b=document.querySelector('.new-replies-button');const r=b.getBoundingClientRect();return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===b})()`
+      )
+    );
+
+    await p.ev(
+      `(()=>{const t=JSON.parse(localStorage.getItem('readThreads'));t['${id}'].newest='2026-12-01';localStorage.setItem('readThreads',JSON.stringify(t))})()`
+    );
+    const q = await page('/autos/post/' + id, 390);
+    await q.until(`document.querySelector('.new-replies-button')`, 20000);
+    await q.ev(`document.querySelector('.new-replies-button').click()`);
+    await sleep(3500);
+    await q.shot('jump-phone');
+    ok(
+      'jump: phone',
+      await q.ev(
+        `document.documentElement.scrollWidth<=390&&!!document.querySelector('.post-comment-text.is-new')`
+      )
     );
     return p;
   },

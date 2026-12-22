@@ -41,6 +41,11 @@ function searchTree(root: Node, commentId: string, commentDepth?: number): Node 
   return null;
 }
 
+/** All comments below a node */
+export function allComments(node: Node): Comment[] {
+  return (node.children ?? []).flatMap((child) => [child.comment!, ...allComments(child)]);
+}
+
 function pushComment(node: Node, comment: Comment) {
   if (!node.children) node.children = [];
   node.children.push(new Node(comment, null, node));

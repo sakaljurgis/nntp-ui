@@ -113,6 +113,13 @@ a {
     &.no-voting .post-card-card {
         margin-left: 0;
     }
+    &.is-read .post-card-card:not(:hover) > * {
+        opacity: 0.5;
+    }
+    .post-card-new {
+        color: var(--color-brand);
+        font-weight: 600;
+    }
     .post-card-heading {
         margin-top: calc(var(--margin-bottom));
         padding: 0 var(--padding-hor);

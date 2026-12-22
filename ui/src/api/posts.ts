@@ -19,6 +19,8 @@ export type Thread = {
   /** Long quotes are shortened, and very long messages are cut. The original is in fullTextFile. */
   isTruncated: boolean,
   fullTextFile: string,
+  /** When it was received. Only requested together with the replies. */
+  created?: string,
 }
 
 export const threadFields =

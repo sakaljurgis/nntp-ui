@@ -5,7 +5,7 @@ import { defaultCommentZIndex } from '../../slices/commentsSlice';
 import { MemorizedComment } from './Comment';
 
 /** Long threads are rendered in steps, so that the page doesn't freeze */
-const CommentSection = ({ post, community, focusId, isMobile }) => {
+const CommentSection = ({ post, community, focusId, newSince, isMobile }) => {
   const comments = useSelector((state) => state.comments.items[post.publicId]?.comments);
   const nodes = comments?.children ?? [];
 
@@ -27,6 +27,7 @@ const CommentSection = ({ post, community, focusId, isMobile }) => {
           zIndex={defaultCommentZIndex - i}
           community={community}
           focusId={focusId}
+          newSince={newSince}
           node={node}
           isMobile={isMobile}
         />
@@ -39,6 +40,7 @@ CommentSection.propTypes = {
   post: PropTypes.object.isRequired,
   community: PropTypes.object.isRequired,
   focusId: PropTypes.string,
+  newSince: PropTypes.string,
   isMobile: PropTypes.bool.isRequired,
 };
 

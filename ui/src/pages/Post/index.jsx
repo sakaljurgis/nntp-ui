@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useParams } from 'react-router-dom';
@@ -25,6 +25,9 @@ import PostImage from './PostImage';
 import { fetchPost } from '../../api/post';
 import Attachments from '../../components/Attachments';
 import MessageBody from '../../components/MessageBody';
+import { getReadThread, markThreadRead } from '../../readThreads';
+import { allComments } from '../../slices/commentsTree';
+import NewRepliesButton from './NewRepliesButton';
 
 const Post = () => {
   const { id, commentId, communityName } = useParams(); // id is post.publicId
@@ -93,6 +96,26 @@ const Post = () => {
       }
     }
   }, [location, community, post]);
+
+  const isLoaded = commentsLoading === 'loaded' && Boolean(post);
+  const replies = useMemo(
+    () => (isLoaded && comments ? allComments(comments.comments) : []),
+    [isLoaded, comments]
+  );
+  // Stays the same during the visit, so that new replies don't stop being new.
+  const newSince = useMemo(
+    () => (isLoaded ? getReadThread(id)?.newest : undefined),
+    [id, isLoaded]
+  );
+  const newReplies = newSince ? replies.filter((reply) => reply.receivedAt > newSince).length : 0;
+  useEffect(() => {
+    if (!isLoaded || !comments) return;
+    const newest = replies.reduce(
+      (latest, { receivedAt }) => (receivedAt > latest ? receivedAt : latest),
+      post.receivedAt ?? ''
+    );
+    if (newest) markThreadRead(id, Math.max(replies.length, post.noComments), newest);
+  }, [id, isLoaded, replies]);
 
   const isMobile = useIsMobile();
 
@@ -189,6 +212,7 @@ const Post = () => {
                     post={post}
                     community={community}
                     focusId={commentId}
+                    newSince={newSince}
                     isMobile={isMobile}
                   />
                   {post.noComments === 0 && (
@@ -204,6 +228,7 @@ const Post = () => {
           </article>
         </div>
       </main>
+      {newReplies > 0 && <NewRepliesButton key={id} count={newReplies} />}
     </div>
   );
 };

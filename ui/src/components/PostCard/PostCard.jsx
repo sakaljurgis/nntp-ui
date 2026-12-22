@@ -14,6 +14,7 @@ import Image from './Image';
 import LinkImage from './LinkImage';
 import PostCardHeadingDetails from './PostCardHeadingDetails';
 import TimeAgo from '../TimeAgo.jsx';
+import { useNewReplies } from '../../readThreads';
 
 const PostCard = ({
   index = 100, // index in feed
@@ -29,6 +30,7 @@ const PostCard = ({
   }, [initialPost]);
 
   const postURL = `/${post.communityName}/post/${post.publicId}`;
+  const newReplies = useNewReplies(post.publicId, post.noComments);
   const target = openInTab ? '_blank' : '_self';
 
   const handlePostCardClick = (e, target = '_blank') => {
@@ -122,7 +124,13 @@ const PostCard = ({
   };
 
   return (
-    <div className={'post-card no-voting' + (compact ? ' is-compact' : '')}>
+    <div
+      className={
+        'post-card no-voting' +
+        (compact ? ' is-compact' : '') +
+        (newReplies === 0 ? ' is-read' : '')
+      }
+    >
       <div
         className="card post-card-card"
         onClick={(e) => handlePostCardClick(e, target)}
@@ -206,6 +214,7 @@ const PostCard = ({
                 />
               </svg>
               <span>{stringCount(post.noComments, false, 'reply', 'replies')}</span>
+              {newReplies > 0 && <span className="post-card-new">{newReplies} new</span>}
               {post.lastActivityAt && (
                 <span>
                   Latest

@@ -18,7 +18,16 @@ import CommentShareButton, { CommentShareDropdownItems } from './CommentShareBut
 // Replies nested deeper than this aren't indented further.
 const maxIndent = 8;
 
-const Comment = ({ post, community, zIndex, focusId, node, depth = 0, isMobile = false }) => {
+const Comment = ({
+  post,
+  community,
+  zIndex,
+  focusId,
+  newSince,
+  node,
+  depth = 0,
+  isMobile = false,
+}) => {
   const dispatch = useDispatch();
 
   const { comment, children } = node;
@@ -79,6 +88,8 @@ const Comment = ({ post, community, zIndex, focusId, node, depth = 0, isMobile =
       noAtSign
     />
   );
+  const isNew = Boolean(newSince) && comment.receivedAt > newSince;
+  const newTag = isNew && <div className="post-comment-head-item post-comment-is-new">New</div>;
   const originalPoster = post.userId === comment.userId && (
     <div className="post-comment-head-item post-comment-is-op" title="Original poster">
       OP
@@ -99,6 +110,7 @@ const Comment = ({ post, community, zIndex, focusId, node, depth = 0, isMobile =
           <div className="post-comment-body-head">
             {authorName}
             {originalPoster}
+            {newTag}
             <TimeAgo
               className="post-comment-head-item is-no-m"
               time={comment.createdAt}
@@ -122,6 +134,7 @@ const Comment = ({ post, community, zIndex, focusId, node, depth = 0, isMobile =
       key={child.comment.id}
       zIndex={1000000 - i}
       focusId={focusId}
+      newSince={newSince}
       node={child}
       depth={depth + 1}
       isMobile={isMobile}
@@ -156,13 +169,18 @@ const Comment = ({ post, community, zIndex, focusId, node, depth = 0, isMobile =
         <div className="post-comment-body-head">
           {authorName}
           {originalPoster}
+          {newTag}
           <TimeAgo className="post-comment-head-item" time={comment.createdAt} short={isMobile} />
           <div
             className="post-comment-head-item post-comment-collapse-minus"
             onClick={() => handleCollapse(true)}
           ></div>
         </div>
-        <div className={'post-comment-text' + (focused ? ' is-focused' : '')}>
+        <div
+          className={
+            'post-comment-text' + (focused ? ' is-focused' : '') + (isNew ? ' is-new' : '')
+          }
+        >
           <div>
             {comment.images.length > 0 && <PostImageGallery post={comment} />}
             <Attachments attachments={comment.attachments} />
@@ -204,6 +222,7 @@ Comment.propTypes = {
   zIndex: PropTypes.number.isRequired,
   community: PropTypes.object,
   focusId: PropTypes.string,
+  newSince: PropTypes.string,
   node: PropTypes.object.isRequired,
   depth: PropTypes.number,
   isMobile: PropTypes.bool,

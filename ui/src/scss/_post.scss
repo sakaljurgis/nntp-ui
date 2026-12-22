@@ -387,6 +387,7 @@
                 margin-left: 8px;
                 color: rgba(var(--base-fg), 0.6);
             }
+            .post-comment-is-new,
             .post-comment-is-op,
             .post-comment-user-group {
                 color: var(--color-brand);
@@ -422,6 +423,10 @@
             padding: 5px 0;
             overflow-wrap: anywhere;
             margin-left: var(--inner-left-margin);
+            &.is-new {
+                border-left: 3px solid var(--color-brand);
+                padding-left: 0.6em;
+            }
             &.is-focused {
                 background-color: rgba(var(--base-brand), 0.2);
                 border-radius: var(--border-radius);
@@ -572,4 +577,12 @@
         max-width: max-content;
         height: auto;
     }
+}
+
+.new-replies-button {
+    position: fixed;
+    bottom: 20px;
+    right: max(20px, calc(50vw - 420px));
+    z-index: 1500; // Below the navbar.
+    box-shadow: var(--box-shadow);
 }

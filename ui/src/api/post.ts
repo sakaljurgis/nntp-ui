@@ -11,7 +11,7 @@ export type Article = Thread & {
 export const fetchPost = async (id: string) => {
   const articles = await pb.collection<Article>('articles').getFullList({
     filter: pb.filter('thread={:id}', { id }),
-    fields: `${threadFields},references,parent`,
+    fields: `${threadFields},created,references,parent`,
   });
   if (articles.length === 0) {
     return { ok: false, status: 404, json: () => Promise.resolve(null) };

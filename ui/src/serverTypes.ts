@@ -61,6 +61,7 @@ export interface Post {
     image?: Image;
   };
   createdAt: string; // A datetime.
+  receivedAt: string; // When our server got it, a datetime.
   lastActivityAt: string; // A datetime.
   noComments: number;
   comments?: Comment[] | null;
@@ -89,6 +90,7 @@ export interface Comment {
   body: string;
   bodyRaw: string;
   createdAt: string; // A datetime.
+  receivedAt: string; // When our server got it, a datetime.
 }
 
 export type CommunitiesSort = 'new' | 'old' | 'size' | 'name_asc' | 'name_dsc';
