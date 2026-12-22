@@ -1,7 +1,7 @@
 import { ThunkDispatch } from 'redux-thunk';
 import { APIError, mfetch, mfetchjson } from '../helper';
 import { getDevicePreference, setDevicePreference } from '../pages/Settings/devicePrefs';
-import { CommunitiesSort, Community, List, Mute, Mutes, Notification, User } from '../serverTypes';
+import { CommunitiesSort, Community, Mute, Mutes, Notification, User } from '../serverTypes';
 import { AppDispatch, RootState, UnknownAction } from '../store';
 import { communitiesAdded } from './communitiesSlice';
 
@@ -21,7 +21,6 @@ export interface NotificationsResponse {
 export interface InitialValues {
   signupsDisabled: boolean;
   user: User | null;
-  lists: List[];
   communities: Community[];
   noUsers: number;
   vapidPublicKey: string;
@@ -52,15 +51,6 @@ export interface MainState {
   loginModalOpen: boolean;
   signupModalOpen: boolean;
   mutes: Mutes;
-  lists: {
-    loading: boolean;
-    lists: List[];
-  };
-  saveToListModal: {
-    open: boolean;
-    toSaveItemId: string | null;
-    toSaveItemType: string | null;
-  };
   settingsChanged: number; // A counter to serve as a signal for when user settings change.
   feedLayout: string;
   allCommunitiesSort: CommunitiesSort;
@@ -101,15 +91,6 @@ const initialState: MainState = {
   mutes: {
     userMutes: [],
     communityMutes: [],
-  },
-  lists: {
-    loading: true,
-    lists: [],
-  },
-  saveToListModal: {
-    open: false,
-    toSaveItemId: null,
-    toSaveItemType: null,
   },
   settingsChanged: 0,
   feedLayout: (getDevicePreference('feed_layout') ?? 'card') as string,
@@ -377,40 +358,6 @@ export default function mainReducer(
       return {
         ...state,
         sidebarScrollY: action.payload as number,
-      };
-    }
-    case 'main/listsAdded': {
-      return {
-        ...state,
-        lists: {
-          loading: false,
-          lists: action.payload as List[],
-        },
-      };
-    }
-    case 'main/saveToListModalOpened': {
-      const { toSaveItemId, toSaveItemType } = action.payload as {
-        toSaveItemId: string;
-        toSaveItemType: string;
-      };
-      return {
-        ...state,
-        saveToListModal: {
-          open: true,
-          toSaveItemId: toSaveItemId,
-          toSaveItemType: toSaveItemType,
-        },
-      };
-    }
-    case 'main/saveToListModalClosed': {
-      return {
-        ...state,
-        saveToListModal: {
-          ...state.saveToListModal,
-          open: false,
-          toSaveItemId: null,
-          toSaveItemType: null,
-        },
       };
     }
     case 'main/settingsChanged': {
@@ -711,18 +658,6 @@ export const sidebarScrollYUpdated = (scrollY: number) => {
   return { type: 'main/sidebarScrollYUpdated', payload: scrollY };
 };
 
-export const listsAdded = (lists: List[]) => {
-  return { type: 'main/listsAdded', payload: lists };
-};
-
-export const saveToListModalOpened = (toSaveItemId: string, toSaveItemType: string) => {
-  return { type: 'main/saveToListModalOpened', payload: { toSaveItemId, toSaveItemType } };
-};
-
-export const saveToListModalClosed = () => {
-  return { type: 'main/saveToListModalClosed' };
-};
-
 export const settingsChanged = () => {
   return { type: 'main/settingsChanged' };
 };
@@ -737,7 +672,6 @@ export const initialFieldsSet = (initial: InitialValues) => (dispatch: AppDispat
   }
   dispatch(sidebarCommunitiesUpdated(initial.communities));
   dispatch(mutesAdded(initial.mutes));
-  dispatch(listsAdded(initial.lists));
   dispatch(miscInitialValuesAdded(initial));
 };
 

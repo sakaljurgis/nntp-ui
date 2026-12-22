@@ -6,7 +6,7 @@ import PostVotes from '../../components/PostCard/PostVotes';
 import Sidebar from '../../components/Sidebar';
 import { omitWWWFromHostname, stringCount } from '../../helper';
 import { useIsMobile } from '../../hooks';
-import { saveToListModalOpened, snackAlertError } from '../../slices/mainSlice';
+import { snackAlertError } from '../../slices/mainSlice';
 import PageNotLoaded from '../PageNotLoaded';
 import CommentSection from './CommentSection';
 import PostShareButton from './PostShareButton';
@@ -207,14 +207,6 @@ const Post = () => {
             <div className={'post-card-bottom' + (!hasImage ? ' has-no-img' : '')}>
               <div className="left">
                 <PostShareButton post={post} />
-                {loggedIn && (
-                  <button
-                    className="button-text"
-                    onClick={() => dispatch(saveToListModalOpened(post.id, 'post'))}
-                  >
-                    Save
-                  </button>
-                )}
               </div>
               {/*<div className="right">*/}
               {/*  <PostVotesBar up={post.upvotes} down={post.downvotes} />*/}

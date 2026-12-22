@@ -2,7 +2,6 @@ import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
 import { useIsMobile, useMuteCommunity, useMuteUser } from '../../hooks';
 import { userHasSupporterBadge } from '../../pages/User';
-import { saveToListModalOpened } from '../../slices/mainSlice';
 import { ButtonMore } from '../Button';
 import Dropdown from '../Dropdown';
 import TimeAgo from '../TimeAgo';
@@ -13,7 +12,6 @@ const PostCardHeadingDetails = ({
   post,
   showEdited = false,
   showAuthorProPic = false,
-  onRemoveFromList = null,
   compact = false,
   onHidePost,
 }) => {
@@ -93,20 +91,6 @@ const PostCardHeadingDetails = ({
                   {muteUserText}
                 </button>
               )}
-              <button
-                className="button-clear dropdown-item"
-                onClick={() => dispatch(saveToListModalOpened(post.id, 'post'))}
-              >
-                Save to list
-              </button>
-              {onRemoveFromList && (
-                <button
-                  className="button-clear dropdown-item"
-                  onClick={() => onRemoveFromList(post.id)}
-                >
-                  Remove from list
-                </button>
-              )}
               {onHidePost && (
                 <button className="button-clear dropdown-item" onClick={onHidePost}>
                   Hide
@@ -125,7 +109,6 @@ PostCardHeadingDetails.propTypes = {
   post: PropTypes.object.isRequired,
   showEdited: PropTypes.bool,
   showAuthorProPic: PropTypes.bool,
-  onRemoveFromList: PropTypes.func,
   compact: PropTypes.bool,
   onHidePost: PropTypes.func,
 };

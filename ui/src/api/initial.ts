@@ -6,7 +6,6 @@ export const fetchInitial = async () => {
   const data: InitialValues = {
     signupsDisabled: true,
     user: null,
-    lists: [],
     communities: await getCommunities(),
     noUsers: 0,
     vapidPublicKey: '',

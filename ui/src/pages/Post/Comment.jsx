@@ -13,7 +13,7 @@ import { mfetchjson, stringCount } from '../../helper';
 import { useVoting } from '../../hooks';
 import { replyCommentsAdded } from '../../slices/commentsSlice';
 import { countChildrenReplies } from '../../slices/commentsTree';
-import { loginPromptToggled, saveToListModalOpened, snackAlertError } from '../../slices/mainSlice';
+import { loginPromptToggled, snackAlertError } from '../../slices/mainSlice';
 import { userHasSupporterBadge } from '../User';
 import CommentShareButton, { CommentShareDropdownItems } from './CommentShareButton';
 import PostImageGallery from '../../components/PostImageGallery.jsx';
@@ -283,10 +283,6 @@ const Comment = ({
     );
   }
 
-  const handleSave = () => {
-    dispatch(saveToListModalOpened(comment.id, 'comment'));
-  };
-
   const upCls = {};
   const downCls = {};
   if (vote === true) {
@@ -436,11 +432,6 @@ const Comment = ({
               <Dropdown target={<button className="button-text">More</button>}>
                 <div className="dropdown-list">
                   <CommentShareDropdownItems url={commentShareURL} />
-                  {loggedIn && (
-                    <div className="dropdown-item" onClick={handleSave}>
-                      Save to list
-                    </div>
-                  )}
                 </div>
               </Dropdown>
             </>
@@ -448,11 +439,6 @@ const Comment = ({
           {!isMobile && (
             <>
               <CommentShareButton url={commentShareURL} prefix="Share via " />
-              {loggedIn && (
-                <button className="button-text" onClick={handleSave}>
-                  Save
-                </button>
-              )}
             </>
           )}
           <button className="button-text" onClick={handleOnShowRaw} title={''}>

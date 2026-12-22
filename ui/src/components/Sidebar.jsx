@@ -4,15 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import Link from '../components/Link';
 import { sidebarScrollYUpdated, toggleSidebarOpen } from '../slices/mainSlice';
-import {
-  SVGDiscord,
-  SVGGithub,
-  SVGHome,
-  SVGInstagram,
-  SVGList,
-  SVGSubstack,
-  SVGTwitter,
-} from '../SVGs';
+import { SVGDiscord, SVGGithub, SVGHome, SVGInstagram, SVGSubstack, SVGTwitter } from '../SVGs';
 import { ButtonClose } from './Button';
 import CommunityProPic from './CommunityProPic';
 import Search from './Navbar/Search';
@@ -110,8 +102,6 @@ const Sidebar = ({ isMobile = false }) => {
       }
     };
   }, []);
-
-  const lists = useSelector((state) => state.main.lists.lists);
 
   return (
     <aside
@@ -277,21 +267,6 @@ const Sidebar = ({ isMobile = false }) => {
             My lists
           </Link>
           */}
-          {loggedIn && lists.length > 0 && (
-            <>
-              <div className="sidebar-topic">My Lists</div>
-              {lists.map((list) => (
-                <Link
-                  key={list.id}
-                  className="sidebar-item with-image"
-                  to={`/@${user.username}/lists/${list.name}`}
-                >
-                  <SVGList />
-                  <span>{list.displayName}</span>
-                </Link>
-              ))}
-            </>
-          )}
           <div className="sidebar-topic">{loggedIn ? 'My groups' : 'Groups'}</div>
           {renderCommunitiesList()}
           {/*

@@ -27,7 +27,6 @@ const PostCard = ({
   openInTab = false,
   compact = true,
   disableEmbeds = false,
-  onRemoveFromList = null,
   feedItemKey,
   canHideFromFeed = false,
 }) => {
@@ -180,7 +179,6 @@ const PostCard = ({
           <PostCardHeadingDetails
             post={post}
             target={target}
-            onRemoveFromList={onRemoveFromList}
             compact={compact}
             onHidePost={canHideFromFeed ? handleHidePost : undefined}
           />
@@ -285,7 +283,6 @@ PostCard.propTypes = {
   openInTab: PropTypes.bool,
   compact: PropTypes.bool,
   disableEmbeds: PropTypes.bool,
-  onRemoveFromList: PropTypes.func,
   feedItemKey: PropTypes.string,
   canHideFromFeed: PropTypes.bool,
 };

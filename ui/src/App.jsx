@@ -10,7 +10,6 @@ import LoginPrompt from './components/LoginPrompt';
 import Modal from './components/Modal';
 import Navbar from './components/Navbar';
 import NotificationsView from './components/Navbar/NotificationsView';
-import SaveToListModal from './components/SaveToListModal';
 import Sidebar from './components/Sidebar';
 import Signup from './components/Signup';
 import Snacks from './components/Snacks';
@@ -23,7 +22,6 @@ import AppLoading from './pages/AppLoading';
 import Community from './pages/Community';
 import Guidelines from './pages/Guidelines';
 import Home from './pages/Home';
-import { List, Lists } from './pages/Lists';
 import Login from './pages/Login';
 import MarkdownGuide from './pages/MarkdownGuide';
 import ModeratorGuidelines from './pages/ModeratorGuidelines';
@@ -241,7 +239,6 @@ const App = () => {
       <AppSwitch />
       <Snacks />
       {import.meta.env.MODE !== 'production' && chatOpen && <Chat />}
-      <SaveToListModal />
       <LoginPrompt />
       <Signup open={signupModalOpen} onClose={() => dispatch(signupModalOpened(false))} />
       <Modal
@@ -310,12 +307,6 @@ const AppSwitch = () => {
         </Route>
         <Route exact path="/@:username">
           <User />
-        </Route>
-        <Route exact path="/@:username/lists">
-          <Lists />
-        </Route>
-        <Route exact path="/@:username/lists/:listName">
-          <List />
         </Route>
         <Route exact path="/:name">
           <Community />
