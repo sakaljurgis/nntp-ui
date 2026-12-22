@@ -15,7 +15,10 @@ import { stringCount } from '../../helper';
 import { snackAlertError } from '../../slices/mainSlice';
 import CommentShareButton, { CommentShareDropdownItems } from './CommentShareButton';
 
-const Comment = ({ post, community, zIndex, focusId, node, isMobile = false }) => {
+// Replies nested deeper than this aren't indented further.
+const maxIndent = 8;
+
+const Comment = ({ post, community, zIndex, focusId, node, depth = 0, isMobile = false }) => {
   const dispatch = useDispatch();
 
   const { comment, children } = node;
@@ -111,10 +114,24 @@ const Comment = ({ post, community, zIndex, focusId, node, isMobile = false }) =
     );
   }
 
-  return (
+  const isFlat = depth >= maxIndent && children?.length > 0;
+  const replies = children?.map((child, i) => (
+    <Comment
+      post={post}
+      community={community}
+      key={child.comment.id}
+      zIndex={1000000 - i}
+      focusId={focusId}
+      node={child}
+      depth={depth + 1}
+      isMobile={isMobile}
+    />
+  ));
+
+  const message = (
     <div
-      className={`post-comment has-propics is-depth-${comment.depth}`}
-      style={{ zIndex }}
+      className="post-comment has-propics"
+      style={{ zIndex: isFlat ? 1000001 : zIndex }}
       id={comment.id}
       ref={div}
     >
@@ -168,18 +185,16 @@ const Comment = ({ post, community, zIndex, focusId, node, isMobile = false }) =
             Show raw message
           </button>
         </div>
-        {children?.map((child, i) => (
-          <Comment
-            post={post}
-            community={community}
-            key={child.comment.id}
-            zIndex={1000000 - i}
-            focusId={focusId}
-            node={child}
-            isMobile={isMobile}
-          />
-        ))}
+        {!isFlat && replies}
       </div>
+    </div>
+  );
+  if (!isFlat) return message;
+
+  return (
+    <div style={{ position: 'relative', zIndex }}>
+      {message}
+      {replies}
     </div>
   );
 };
@@ -190,6 +205,7 @@ Comment.propTypes = {
   community: PropTypes.object,
   focusId: PropTypes.string,
   node: PropTypes.object.isRequired,
+  depth: PropTypes.number,
   isMobile: PropTypes.bool,
 };
 

@@ -686,6 +686,8 @@ const T = {
     ok('thread: has the right width', Math.abs(width - 860) < 30, width);
     await p.until(`${n}>20`, 20000);
     await sleep(1500);
+    const pageWidth = await p.ev('document.documentElement.scrollWidth');
+    ok('thread: deep replies fit the page', pageWidth <= 1200, pageWidth);
     const a = await p.ev(n);
     await p.ev(
       `document.querySelector('.post-comment .post-comment-body-head .post-comment-collapse-minus').click()`
