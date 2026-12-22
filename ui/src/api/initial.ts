@@ -5,12 +5,10 @@ export const fetchInitial = async () => {
   // There are no users, so everything except the groups is empty.
   const data: InitialValues = {
     signupsDisabled: true,
-    reportReasons: [],
     user: null,
     lists: [],
     communities: await getCommunities(),
     noUsers: 0,
-    bannedFrom: [],
     vapidPublicKey: '',
     mutes: {
       communityMutes: [],

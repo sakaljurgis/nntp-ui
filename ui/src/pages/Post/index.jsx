@@ -2,19 +2,11 @@ import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useParams } from 'react-router-dom';
-import Dropdown from '../../components/Dropdown';
 import PostVotes from '../../components/PostCard/PostVotes';
-import ReportModal from '../../components/ReportModal';
 import Sidebar from '../../components/Sidebar';
-import {
-  mfetch,
-  mfetchjson,
-  omitWWWFromHostname,
-  stringCount,
-  userGroupSingular,
-} from '../../helper';
+import { mfetchjson, omitWWWFromHostname, stringCount, userGroupSingular } from '../../helper';
 import { useIsMobile } from '../../hooks';
-import { saveToListModalOpened, snackAlert, snackAlertError } from '../../slices/mainSlice';
+import { saveToListModalOpened, snackAlertError } from '../../slices/mainSlice';
 import PageNotLoaded from '../PageNotLoaded';
 import CommentSection from './CommentSection';
 import PostDeleteModal, { PostContentDeleteModal } from './PostDeleteModal';
@@ -153,91 +145,14 @@ const Post = () => {
   };
   const handleContentDelete = () => handleDelete(true);
 
-  const handleLock = async (userGroup = 'mods') => {
-    const params = new URLSearchParams();
-    params.set('action', isLocked ? 'unlock' : 'lock');
-    params.set('lockAs', userGroup);
-    try {
-      const rpost = await mfetchjson(`/api/posts/${post.publicId}?${params.toString()}`, {
-        method: 'PUT',
-      });
-      dispatch(postAdded(rpost));
-    } catch (error) {
-      dispatch(snackAlertError(error));
-    }
-  };
-
-  const [userGroup, setUserGroup] = useState(post ? post.userGroup : null);
-  useEffect(() => {
-    if (post) setUserGroup(post.userGroup);
-  }, [post]);
-  useEffect(() => {
-    if (userGroup === null || post.userGroup === userGroup) return;
-    (async () => {
-      try {
-        const rpost = await mfetchjson(
-          `/api/posts/${post.publicId}?action=changeAsUser&userGroup=${userGroup}`,
-          {
-            method: 'PUT',
-          }
-        );
-        setUserGroup(rpost.userGroup);
-      } catch (error) {
-        dispatch(snackAlertError(error));
-      }
-    })();
-  }, [userGroup]);
-
-  const [isPinned, setIsPinned] = useState(post ? post.isPinned : false);
-  useEffect(() => {
-    if (post) setIsPinned(post.isPinned);
-  }, [post]);
-
-  const handlePinChange = (e) => {
-    const checkedBefore = isPinned;
-    const set = setIsPinned;
-    const checked = e.target.checked;
-    set(checked);
-    (async () => {
-      try {
-        const res = await mfetch(
-          `/api/posts/${post.publicId}?action=${checked ? 'pin' : 'unpin'}&siteWide=false`,
-          { method: 'PUT' }
-        );
-        if (!res.ok) {
-          let handledError = false;
-          if (res.status === 400) {
-            const error = await res.json();
-            if (error.code === 'max_pinned_count_reached') {
-              dispatch(snackAlert('Max pinned posts count reached.'));
-              set(checkedBefore);
-              handledError = true;
-            }
-          }
-          if (!handledError) {
-            throw new Error(await res.text());
-          }
-        }
-      } catch (error) {
-        set(checkedBefore);
-        dispatch(snackAlertError(error));
-      }
-    })();
-  };
-
   const isMobile = useIsMobile();
   const loggedIn = user !== null;
-  const bannedFrom = useSelector((state) => state.main.bannedFrom);
 
   if (postLoading !== 'loaded' || !post) {
     return <PageNotLoaded loading={postLoading} />;
   }
 
-  const isLocked = post.locked;
   const hasImage = false;
-  const isMod = community ? community.userMod : false;
-  const isBanned =
-    loggedIn && post !== null && bannedFrom.find((id) => id === post.communityId) !== undefined;
   const postOwner = user && user.id === post.userId;
   const votesCount = post.upvotes + post.downvotes;
   const upvotedPercent = votesCount > 0 ? Math.ceil((post.upvotes / votesCount) * 100) : 0;
@@ -249,8 +164,8 @@ const Post = () => {
 
   const showImage = !post.deletedContent && post.type === 'image' && post.image;
 
-  const canVote = !post.locked;
-  const canComment = !(post.locked || isBanned);
+  const canVote = true;
+  const canComment = true;
 
   const getDeletedBannerText = (post) => {
     if (post.deletedContent) {
@@ -299,7 +214,6 @@ const Post = () => {
             <div className="post-card-heading">
               <PostCardHeadingDetails
                 post={post}
-                userGroup={userGroup}
                 showEdited
                 showAuthorProPic={user ? !user.hideUserProfilePictures : true}
               />
@@ -355,16 +269,8 @@ const Post = () => {
               )}
               <Attachments attachments={post.attachments} />
               {isEmbed && <Embed url={embedURL} />}
-              {(isLocked || post.deleted) && (
+              {post.deleted && (
                 <div className="post-card-banners">
-                  {isLocked && (
-                    <div
-                      className="post-card-banner is-locked"
-                      style={{ color: 'var(--color-red)' }}
-                    >
-                      This post has been locked by {userGroupSingular(post.lockedByGroup)}.
-                    </div>
-                  )}
                   {post.deleted && (
                     <div
                       className="post-card-banner is-deleted"
@@ -417,59 +323,6 @@ const Post = () => {
                     {deletePostContentButtonText}
                   </button>
                 )}
-                {/*loggedIn && isMod && (
-                  <>
-                    <button className="button-red" onClick={handleLock}>
-                      {isLocked ? 'Unlock' : 'Lock'}
-                    </button>
-                  </>
-                )*/}
-                {loggedIn && isMod && (
-                  <Dropdown target={<button className="button-red">Mod actions</button>}>
-                    <div className="dropdown-list">
-                      <button
-                        className="button-clear dropdown-item"
-                        onClick={() => handleLock('mods')}
-                      >
-                        {isLocked ? 'Unlock' : 'Lock'}
-                      </button>
-                      <button
-                        className="button-clear dropdown-item"
-                        onClick={() => setDeleteModalOpen(true, 'mods')}
-                        disabled={post.deleted}
-                      >
-                        Delete
-                      </button>
-                      <div className="dropdown-item is-non-reactive">
-                        <div className="checkbox">
-                          <input
-                            id={'ch-user-group-m'}
-                            type="checkbox"
-                            checked={userGroup === 'mods' ? true : false}
-                            onChange={(e) => setUserGroup(e.target.checked ? 'mods' : 'normal')}
-                            disabled={!postOwner}
-                          />
-                          <label htmlFor={'ch-user-group-m'}>Speaking officially</label>
-                        </div>
-                      </div>
-                      <div className="dropdown-item is-non-reactive">
-                        <div className="checkbox">
-                          <input
-                            id={'ch-pin-m'}
-                            type="checkbox"
-                            checked={isPinned}
-                            onChange={(e) => handlePinChange(e)}
-                            disabled={post.deleted && !isPinned}
-                          />
-                          <label htmlFor={'ch-pin-m'}>Pinned</label>
-                        </div>
-                      </div>
-                    </div>
-                  </Dropdown>
-                )}
-                {loggedIn && !postOwner && (
-                  <ReportModal target={post} targetType="post" disabled={isBanned} />
-                )}
               </div>
               {/*<div className="right">*/}
               {/*  <PostVotesBar up={post.upvotes} down={post.downvotes} />*/}
@@ -498,7 +351,6 @@ const Post = () => {
                     user={user}
                     focusId={commentId}
                     isMobile={isMobile}
-                    isBanned={isBanned}
                     canVote={canVote}
                     canComment={canComment}
                   />

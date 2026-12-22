@@ -6,12 +6,11 @@ import { useLocation } from 'react-router-dom';
 import Dropdown from '../../components/Dropdown';
 import MarkdownBody from '../../components/MarkdownBody';
 import ModalConfirm from '../../components/Modal/ModalConfirm';
-import ReportModal from '../../components/ReportModal';
 import ShowMoreBox from '../../components/ShowMoreBox';
 import TimeAgo from '../../components/TimeAgo';
 import UserProPic, { GhostUserProPic, UserLink } from '../../components/UserProPic';
 import { LinkOrDiv } from '../../components/Utils';
-import { mfetchjson, stringCount, toTitleCase, userGroupSingular } from '../../helper';
+import { mfetchjson, stringCount, userGroupSingular } from '../../helper';
 import { useVoting } from '../../hooks';
 import { newCommentAdded, replyCommentsAdded } from '../../slices/commentsSlice';
 import { countChildrenReplies } from '../../slices/commentsTree';
@@ -42,7 +41,6 @@ const Comment = ({
   focusId,
   node,
   isMobile = false,
-  isBanned,
   canVote,
   canComment,
 }) => {
@@ -185,24 +183,6 @@ const Comment = ({
     );
   };
 
-  const [userGroup, setUserGroup] = useState(comment.userGroup);
-  useEffect(() => {
-    if (comment.userGroup === userGroup) return;
-    (async () => {
-      try {
-        const rcomm = await mfetchjson(
-          `/api/posts/${comment.postId}/comments/${comment.id}?action=changeAsUser&userGroup=${userGroup}`,
-          {
-            method: 'PUT',
-          }
-        );
-        setComment(rcomm);
-      } catch (error) {
-        dispatch(snackAlertError(error));
-      }
-    })();
-  }, [userGroup]);
-
   const [collapsed, setCollapsed] = useState(node.collapsed || false);
   const collapsedRef = useRef(null);
   useEffect(() => {
@@ -264,8 +244,6 @@ const Comment = ({
     return ts >= from && ts <= to;
   })();
 
-  const [reportModalOpen, setReportModalOpen] = useState(false); // for mobile
-
   const [mutedUserHidden, setMutedUserHidden] = useState(comment.isAuthorMuted);
   const mutedText = "You've muted this user. Click here to see this comment.";
   const handleCommentTextClick = () => {
@@ -279,7 +257,7 @@ const Comment = ({
     const commentAuthorId = comment.userDeleted ? comment.userGhostId : comment.userId;
     return postAuthorId === commentAuthorId;
   })();
-  const isUsernameHidden = purged || mutedUserHidden || (comment.userDeleted);
+  const isUsernameHidden = purged || mutedUserHidden || comment.userDeleted;
   let username = comment.username;
   if (isUsernameHidden) {
     if (comment.isAuthorMuted) {
@@ -403,8 +381,6 @@ const Comment = ({
     downCls.background = 'rgba(var(--base-brand), 0.2)';
   }
 
-  const userMod = community ? community.userMod : false;
-
   let deletedText = '';
   if (deleted) deletedText = `Deleted by ${userGroupSingular(comment.deletedAs, true)}`;
   const disabled = !(canVote && !comment.deletedAt);
@@ -412,36 +388,7 @@ const Comment = ({
   const noChildrenReplies = countChildrenReplies(node);
   const noMoreComments = comment.noReplies - noChildrenReplies;
   const showEditDelete = loggedIn && !deleted && user.id === comment.userId;
-  const showReport = loggedIn && !deleted && user.id !== comment.userId;
   // const commentShareURL = `/${community.name}/post/${postId}?focus=${comment.id}#${comment.id}`;
-
-  const getModActionsItems = (disabled = false) => {
-    const checkboxId = `ch-mods-${comment.id}`;
-    const cls = (str = '') => {
-      return 'dropdown-item' + (disabled ? ' is-disabled' : '') + (str ? ` ${str}` : '');
-    };
-    return (
-      <>
-        <div className={cls()} onClick={() => !disabled && setConfirmDeleteOpen(true, 'mods')}>
-          Delete
-        </div>
-        {user.id === comment.userId && (
-          <div className={cls('is-non-reactive')}>
-            <div className="checkbox">
-              <input
-                id={checkboxId}
-                type="checkbox"
-                checked={comment.userGroup === 'mods' ? true : false}
-                onChange={(e) => !disabled && setUserGroup(e.target.checked ? 'mods' : 'normal')}
-                disabled={disabled}
-              />
-              <label htmlFor={checkboxId}>Speaking officially</label>
-            </div>
-          </div>
-        )}
-      </>
-    );
-  };
 
   const showEditedSign = comment.editedAt
     ? new Date(comment.editedAt) - new Date(comment.createdAt) > 5 * 60000
@@ -502,11 +449,6 @@ const Comment = ({
             </div>
           )}
           <TimeAgo className="post-comment-head-item" time={comment.createdAt} short={isMobile} />
-          {!purged && ['normal', 'null'].find((v) => v === comment.userGroup) === undefined && (
-            <div className="post-comment-head-item post-comment-user-group">
-              {`${toTitleCase(userGroupSingular(comment.userGroup, isMobile))}`}
-            </div>
-          )}
           {showEditedSign && (
             <TimeAgo
               className="post-comment-head-item"
@@ -618,16 +560,6 @@ const Comment = ({
           {/*)}*/}
           {!deleted && isMobile && (
             <>
-              {showReport && (
-                <ReportModal
-                  open={reportModalOpen}
-                  onClose={() => setReportModalOpen(false)}
-                  target={comment}
-                  targetType="comment"
-                  disabled={isBanned}
-                  noButton
-                />
-              )}
               <Dropdown target={<button className="button-text">More</button>}>
                 <div className="dropdown-list">
                   <CommentShareDropdownItems url={commentShareURL} />
@@ -641,21 +573,10 @@ const Comment = ({
                       </div>
                     </>
                   )}
-                  {showReport && (
-                    <div className="dropdown-item" onClick={() => setReportModalOpen(true)}>
-                      Report
-                    </div>
-                  )}
                   {loggedIn && (
                     <div className="dropdown-item" onClick={handleSave}>
                       Save to list
                     </div>
-                  )}
-                  {userMod && (
-                    <>
-                      <div className="dropdown-item is-topic">Mod actions</div>
-                      {getModActionsItems()}
-                    </>
                   )}
                 </div>
               </Dropdown>
@@ -674,18 +595,10 @@ const Comment = ({
                   </button>
                 </>
               )}
-              {showReport && (
-                <ReportModal target={comment} targetType="comment" disabled={isBanned} />
-              )}
               {loggedIn && (
                 <button className="button-text" onClick={handleSave}>
                   Save
                 </button>
-              )}
-              {userMod && (
-                <Dropdown target={<button className="button-text">Mod actions</button>}>
-                  <div className="dropdown-list">{getModActionsItems()}</div>
-                </Dropdown>
               )}
             </>
           )}
@@ -695,7 +608,6 @@ const Comment = ({
         </div>
         {loggedIn && isReplying && canComment && (
           <AddComment
-            isMod={userMod}
             post={post}
             parentCommentId={comment.id}
             onSuccess={handleAddCommentSuccess}
@@ -714,7 +626,6 @@ const Comment = ({
               focusId={focusId}
               node={n}
               isMobile={isMobile}
-              isBanned={isBanned}
               canVote={canVote}
               canComment={canComment}
             />
@@ -742,7 +653,6 @@ Comment.propTypes = {
   node: PropTypes.object.isRequired,
   isMobile: PropTypes.bool,
   isRoot: PropTypes.bool,
-  isBanned: PropTypes.bool.isRequired,
   canVote: PropTypes.bool.isRequired,
   canComment: PropTypes.bool.isRequired,
 };

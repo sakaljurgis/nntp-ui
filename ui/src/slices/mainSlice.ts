@@ -20,12 +20,10 @@ export interface NotificationsResponse {
 
 export interface InitialValues {
   signupsDisabled: boolean;
-  reportReasons: unknown;
   user: User | null;
   lists: List[];
   communities: Community[];
   noUsers: number;
-  bannedFrom: string[];
   vapidPublicKey: string;
   mutes: Mutes;
 }
@@ -47,12 +45,10 @@ export interface MainState {
   alerts: Alert[]; // An array of { timestamp: 032948023, text: 'message' }.
   loginPromptOpen: boolean;
   signupsDisabled: boolean;
-  reportReasons: InitialValues['reportReasons'];
   sidebarOpen: boolean;
   sidebarCommunitiesExpanded: boolean;
   sidebarScrollY: number;
   noUsers: number;
-  bannedFrom: string[]; // List of community ids.
   loginModalOpen: boolean;
   signupModalOpen: boolean;
   createCommunityModalOpen: boolean;
@@ -97,12 +93,10 @@ const initialState: MainState = {
   alerts: [],
   loginPromptOpen: false,
   signupsDisabled: false,
-  reportReasons: [],
   sidebarOpen: false,
   sidebarCommunitiesExpanded: false,
   sidebarScrollY: 0,
   noUsers: 0,
-  bannedFrom: [],
   loginModalOpen: false,
   signupModalOpen: false,
   createCommunityModalOpen: false,
@@ -306,28 +300,10 @@ export default function mainReducer(
         },
       };
     }
-    case 'main/reportReasonsUpdated': {
-      return {
-        ...state,
-        reportReasons: action.payload,
-      };
-    }
     case 'main/toggleSidebarOpen': {
       return {
         ...state,
         sidebarOpen: !state.sidebarOpen,
-      };
-    }
-    case 'main/bannedFromUpdated': {
-      return {
-        ...state,
-        bannedFrom: action.payload as string[],
-      };
-    }
-    case 'main/bannedFromAdded': {
-      return {
-        ...state,
-        bannedFrom: [...state.bannedFrom, action.payload as string],
       };
     }
     case 'main/signupModalOpened': {
@@ -539,20 +515,8 @@ export const loginPromptToggled = () => {
   return { type: 'main/loginPromptToggled' };
 };
 
-export const reportReasonsUpdated = (reasons: unknown) => {
-  return { type: 'main/reportReasonsUpdated', payload: reasons || [] };
-};
-
 export const toggleSidebarOpen = () => {
   return { type: 'main/toggleSidebarOpen' };
-};
-
-export const bannedFromUpdated = (communities: string[]) => {
-  return { type: 'main/bannedFromUpdated', payload: communities };
-};
-
-export const bannedFromAdded = (community: string) => {
-  return { type: 'main/bannedFromAdded', payload: community };
 };
 
 export const notificationsLoaded = (notifications: NotificationsResponse) => {
@@ -784,8 +748,6 @@ export const initialFieldsSet = (initial: InitialValues) => (dispatch: AppDispat
     dispatch(userLoggedIn(initial.user));
   }
   dispatch(sidebarCommunitiesUpdated(initial.communities));
-  dispatch(reportReasonsUpdated(initial.reportReasons));
-  dispatch(bannedFromUpdated(initial.bannedFrom || []));
   dispatch(mutesAdded(initial.mutes));
   dispatch(listsAdded(initial.lists));
   dispatch(miscInitialValuesAdded(initial));

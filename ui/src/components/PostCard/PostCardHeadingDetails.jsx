@@ -1,6 +1,5 @@
 import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
-import { toTitleCase, userGroupSingular } from '../../helper';
 import { useIsMobile, useMuteCommunity, useMuteUser } from '../../hooks';
 import { userHasSupporterBadge } from '../../pages/User';
 import { saveToListModalOpened } from '../../slices/mainSlice';
@@ -12,7 +11,6 @@ import CommunityLink from './CommunityLink';
 
 const PostCardHeadingDetails = ({
   post,
-  userGroup,
   showEdited = false,
   showAuthorProPic = false,
   onRemoveFromList = null,
@@ -20,7 +18,6 @@ const PostCardHeadingDetails = ({
   onHidePost,
 }) => {
   // const userURL = `/@${post.username}`;
-  userGroup = userGroup ?? post.userGroup;
   // Show if post was edited less than 5 mins ago.
   const showEditedSign =
     showEdited &&
@@ -30,7 +27,6 @@ const PostCardHeadingDetails = ({
   const loggedIn = viewer !== null;
 
   const isMobile = useIsMobile();
-  const isPinned = post.isPinned || post.isPinnedSite;
 
   const dispatch = useDispatch();
   //
@@ -73,11 +69,6 @@ const PostCardHeadingDetails = ({
             proPicGhost={post.userDeleted}
             noAtSign={true}
           />
-          {userGroup !== 'normal' && (
-            <span className="post-card-heading-user-group">{` ${toTitleCase(
-              userGroupSingular(userGroup)
-            )}`}</span>
-          )}
         </div>
         <TimeAgo className="post-card-heading-ago" time={post.createdAt} short={isMobile} />
         {showEditedSign && (
@@ -89,7 +80,6 @@ const PostCardHeadingDetails = ({
             short
           />
         )}
-        {isPinned && <div className="post-card-heading-pinned">Pinned</div>}
       </div>
       <div className="right">
         {loggedIn && (
@@ -133,7 +123,6 @@ const PostCardHeadingDetails = ({
 
 PostCardHeadingDetails.propTypes = {
   post: PropTypes.object.isRequired,
-  userGroup: PropTypes.string,
   showEdited: PropTypes.bool,
   showAuthorProPic: PropTypes.bool,
   onRemoveFromList: PropTypes.func,

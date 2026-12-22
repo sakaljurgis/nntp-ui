@@ -28,7 +28,6 @@ import { List, Lists } from './pages/Lists';
 import Login from './pages/Login';
 import MarkdownGuide from './pages/MarkdownGuide';
 import ModeratorGuidelines from './pages/ModeratorGuidelines';
-import Modtools from './pages/Modtools';
 import NewPost from './pages/NewPost';
 import NotFound from './pages/NotFound';
 import Offline from './pages/Offline';
@@ -333,9 +332,6 @@ const AppSwitch = () => {
         <Route exact path="/:name">
           <Community />
         </Route>
-        <ProtectedRoute path="/:name/modtools">
-          <Modtools />
-        </ProtectedRoute>
         <Route exact path={['/:name/post/:id', '/:name/post/:id/:commentId']}>
           <Post />
         </Route>

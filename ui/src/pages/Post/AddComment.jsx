@@ -5,7 +5,6 @@ import { Link } from 'react-router-dom';
 import MarkdownTextarea from '../../components/MarkdownTextarea';
 import { APIError, mfetch } from '../../helper';
 import {
-  bannedFromAdded,
   loginPromptToggled,
   snackAlert,
   snackAlertError,
@@ -85,7 +84,6 @@ const AddComment = ({
           const json = await res.json();
           if (json.code === 'banned_from_community') {
             alert('You are banned from this community.');
-            dispatch(bannedFromAdded(post.communityId));
             return;
           }
         } else if (res.status === 429) {

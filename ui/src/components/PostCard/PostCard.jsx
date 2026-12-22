@@ -26,7 +26,6 @@ const PostCard = ({
   hideVoting = false,
   openInTab = false,
   compact = true,
-  inModTools = false,
   disableEmbeds = false,
   onRemoveFromList = null,
   feedItemKey,
@@ -41,7 +40,6 @@ const PostCard = ({
 
   const postURL = `/${post.communityName}/post/${post.publicId}`;
   const target = openInTab ? '_blank' : '_self';
-  const disabled = inModTools || post.locked;
 
   const handlePostCardClick = (e, target = '_blank') => {
     let isButtonClick = false;
@@ -95,7 +93,6 @@ const PostCard = ({
   const [isDomainHovering, setIsDomainHovering] = useState(false);
 
   const isMobile = useIsMobile();
-  const isPinned = post.isPinned || post.isPinnedSite;
   const showLink = !post.deletedContent && post.type === 'link';
 
   const { isEmbed: _isEmbed, render: Embed, url: embedURL } = getEmbedComponent(post.link);
@@ -169,13 +166,11 @@ const PostCard = ({
     <div
       className={
         'post-card' +
-        (inModTools ? ' is-in-modtools' : '') +
         (hideVoting ? ' no-voting' : '') +
-        (compact ? ' is-compact' : '') +
-        (isPinned ? ' is-pinned' : '')
+        (compact ? ' is-compact' : '')
       }
     >
-      {!hideVoting && <PostVotes post={post} disabled={disabled} />}
+      {!hideVoting && <PostVotes post={post} />}
       <div
         className="card post-card-card"
         onClick={(e) => handlePostCardClick(e, target)}
@@ -275,7 +270,7 @@ const PostCard = ({
             </Link>
           </div>
           <div className="right">
-            {!hideVoting && <PostVotes post={post} disabled={disabled} mobile />}
+            {!hideVoting && <PostVotes post={post} mobile />}
           </div>
         </div>
       </div>
@@ -289,7 +284,6 @@ PostCard.propTypes = {
   hideVoting: PropTypes.bool,
   openInTab: PropTypes.bool,
   compact: PropTypes.bool,
-  inModTools: PropTypes.bool,
   disableEmbeds: PropTypes.bool,
   onRemoveFromList: PropTypes.func,
   feedItemKey: PropTypes.string,
