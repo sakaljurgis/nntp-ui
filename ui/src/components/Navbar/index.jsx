@@ -5,7 +5,8 @@ import Link from '../../components/Link';
 import { useTheme } from '../../hooks';
 import { toggleSidebarOpen } from '../../slices/mainSlice';
 import { homeReloaded } from '../../views/PostsFeed';
-import { ButtonHamburger } from '../Button';
+import { SVGMoon, SVGSun } from '../../SVGs';
+import Button, { ButtonHamburger } from '../Button';
 import Search from './Search';
 
 const Navbar = () => {
@@ -47,7 +48,8 @@ const Navbar = () => {
     }
   }, []);
 
-  useTheme();
+  const { theme, toggleTheme } = useTheme();
+  const themeLabel = theme === 'dark' ? 'Light mode' : 'Dark mode';
 
   const groups = useSelector((state) => state.main.sidebarCommunities);
   const isGroupPage = groups.some(({ name }) => location.pathname === `/${name}`);
@@ -75,6 +77,13 @@ const Navbar = () => {
               Elements
             </Link>
           )}
+          <Button
+            className="theme-button"
+            icon={theme === 'dark' ? <SVGSun /> : <SVGMoon />}
+            onClick={toggleTheme}
+            title={themeLabel}
+            aria-label={themeLabel}
+          />
         </div>
       </div>
     </header>

@@ -738,6 +738,35 @@ const T = {
     );
     return p;
   },
+  async theme() {
+    const p = await page('/');
+    await p.until(loaded);
+    const isDark = `document.documentElement.classList.contains('theme-dark')`;
+    const color = 'getComputedStyle(document.body).backgroundColor';
+    const toggle = `document.querySelector('.theme-button').click()`;
+    const light = await p.ev(color);
+    ok('theme: light like the system', !(await p.ev(isDark)));
+    await p.ev(toggle);
+    ok('theme: switches to dark', (await p.until(isDark)) && (await p.ev(color)) !== light);
+    await p.shot('theme-dark');
+    await p.ev('location.reload()');
+    await sleep(500);
+    await p.until(loaded);
+    ok('theme: is remembered', await p.ev(isDark));
+    await p.ev(toggle);
+    ok('theme: switches back', (await p.until(`!${isDark}`)) && (await p.ev(color)) === light);
+    ok('theme: follows the system again', await p.ev(`localStorage.getItem('theme')===null`));
+    const q = await page('/autos/post/2h3n4vaw4ay06w5', 390);
+    await q.until(`document.querySelector('.page-post')`);
+    ok(
+      'theme: phone',
+      await q.ev(
+        `(()=>{const b=document.querySelector('.theme-button');const r=b.getBoundingClientRect();return r.right<=390&&b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))})()`
+      )
+    );
+    await q.shot('theme-phone');
+    return p;
+  },
   async reload() {
     const p = await page('/');
     await p.until(loaded);
