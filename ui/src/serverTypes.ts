@@ -40,6 +40,14 @@ export interface Image {
   copies: ImageCopy[] | null;
 }
 
+export interface Attachment {
+  id: string;
+  name: string;
+  type: 'video' | 'audio' | 'pdf' | 'file';
+  url: string;
+  downloadURL: string;
+}
+
 export interface ImageCopy {
   name?: string;
   width: number;
@@ -96,6 +104,7 @@ export interface Post {
   fullTextURL?: string | null;
   /** The end of the body is missing */
   isCutOff?: boolean;
+  attachments?: Attachment[];
   id: string;
   type: 'text' | 'image' | 'link';
   publicId: string;
@@ -150,6 +159,7 @@ export interface Comment {
   fullTextURL?: string | null;
   /** The end of the body is missing */
   isCutOff?: boolean;
+  attachments?: Attachment[];
   id: string;
   postId: string;
   postPublicId: string;

@@ -28,6 +28,7 @@ import Image from "../../components/PostCard/Image.jsx";
 import PostImageGallery from "../../components/PostImageGallery.jsx";
 import Modal from "../../components/Modal";
 import { ButtonClose } from '../../components/Button';
+import Attachments from '../../components/Attachments';
 import MessageBody from '../../components/MessageBody';
 import { fetchFullText } from '../../api/post-mapper';
 
@@ -578,6 +579,7 @@ const Comment = ({
                 {comment.images.length > 0 && (
                   <PostImageGallery post={comment} isMobile={isMobile} />
                 )}
+                <Attachments attachments={comment.attachments} />
 
                 <ShowMoreBox showButton maxHeight="500px">
                   {mutedUserHidden ? (

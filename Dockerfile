@@ -1,7 +1,9 @@
 FROM node:24-alpine AS build
 WORKDIR /ui
 COPY ui/package.json ui/package-lock.json ./
-RUN npm ci --no-audit --no-fund
+# optional, the default registry is used when empty
+ARG NPM_REGISTRY
+RUN npm ci --no-audit --no-fund ${NPM_REGISTRY:+--registry=$NPM_REGISTRY}
 COPY ui/ ./
 RUN npm run build
 

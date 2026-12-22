@@ -7,6 +7,7 @@ import { useIsMobile } from '../../hooks';
 import { snackAlertError } from '../../slices/mainSlice';
 import { postHidden } from '../../slices/postsSlice';
 import { SVGExternalLink } from '../../SVGs';
+import Attachments from '../Attachments';
 import Button from '../Button';
 import Link from '../Link';
 import MarkdownBody from '../MarkdownBody';
@@ -240,6 +241,7 @@ const PostCard = ({
           {post.images.length > 0 && (
             <PostImageGallery post={post} isMobile={isMobile} />
           )}
+          {!compact && <Attachments attachments={post.attachments} />}
         </div>
         <div className="post-card-bottom">
           <div className="left">

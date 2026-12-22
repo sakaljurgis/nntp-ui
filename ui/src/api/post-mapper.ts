@@ -1,6 +1,7 @@
 import { type Thread } from './posts.ts';
-import { type Comment, Image, type Post } from '../serverTypes.ts';
+import { type Comment, type Post } from '../serverTypes.ts';
 import { type Article } from './post.ts';
+import { mapFiles } from './attachments.ts';
 import { getCommunity } from './group.ts';
 import { pb } from './client.ts';
 
@@ -57,13 +58,6 @@ export async function mapThreadToPost(thread: Thread, replies: Article[] = []): 
     const parentId = reply.parent && reply.parent !== thread.id ? reply.parent : null;
     const body = formatBody(reply.text);
 
-    // @ts-ignore
-    const images: Image[] = reply.files.map((file) => ({
-      format: file.split('.')[file.split('.').length - 1],
-      url: pb.files.getURL(reply, file),
-      id: file,
-    }));
-
     const comment: Comment = {
       ancestors,
       body: body,
@@ -94,7 +88,7 @@ export async function mapThreadToPost(thread: Thread, replies: Article[] = []): 
       userVotedUp: null,
       username: replyUsername,
       userId: reply.from,
-      images,
+      ...mapFiles(reply),
       author: {
         id: thread.from,
         username: replyUsername,
@@ -129,14 +123,6 @@ export async function mapThreadToPost(thread: Thread, replies: Article[] = []): 
 
   const body = formatBody(thread.text);
 
-  // @ts-ignore
-  const images: Image[] = thread.files.map((file) => ({
-    format: file.split('.')[file.split('.').length - 1],
-    url: pb.files.getURL(thread, file),
-    id: file,
-  }));
-
-
   return {
     id: thread.id,
     type: 'text',
@@ -170,7 +156,7 @@ export async function mapThreadToPost(thread: Thread, replies: Article[] = []): 
     userVotedUp: false,
     isAuthorMuted: false,
     isCommunityMuted: false,
-    images,
+    ...mapFiles(thread),
     author: {
       id: thread.from,
       username,

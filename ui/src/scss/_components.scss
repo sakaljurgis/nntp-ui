@@ -1138,6 +1138,41 @@
     }
 }
 
+.attachments {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px 0;
+    .post-card-body > & {
+        padding: 10px var(--padding-hor);
+    }
+    video {
+        display: block;
+        width: 100%;
+        // The same as images. A fixed height doesn't move the page when it loads.
+        height: 520px;
+        background: #000;
+        border-radius: var(--border-radius);
+        @include mixins.mobile {
+            height: 435px;
+        }
+    }
+    audio {
+        display: block;
+        width: 100%;
+    }
+    .attachment-links {
+        display: flex;
+        gap: 10px;
+        margin-top: 4px;
+        font-size: var(--fs-s);
+    }
+    .attachment-name,
+    a:not(.attachment-download) {
+        overflow-wrap: anywhere;
+    }
+}
+
 .image-gallery {
     position: relative;
 

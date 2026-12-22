@@ -37,6 +37,7 @@ import CommunityCard from './CommunityCard';
 import PostImage from './PostImage';
 import PostVotesBar from './PostVotesBar';
 import { fetchPost } from "../../api/post";
+import Attachments from '../../components/Attachments';
 import MessageBody from '../../components/MessageBody';
 
 const Post = () => {
@@ -387,6 +388,7 @@ const Post = () => {
               {post.images.length > 0 && (
                 <PostImageGallery post={post} isMobile={isMobile} keyboardControlsOn />
               )}
+              <Attachments attachments={post.attachments} />
               {isEmbed && <Embed url={embedURL} />}
               {(isLocked || post.deleted) && (
                 <div className="post-card-banners">

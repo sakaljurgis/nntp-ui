@@ -171,6 +171,13 @@ const cacheFirst = async ({ request, preloadResponsePromise }) => {
 };
 
 self.addEventListener('fetch', (e) => {
+  // The browser requests videos in parts, which works only without changes to
+  // the requests.
+  const { pathname } = new URL(e.request.url);
+  if (pathname.startsWith('/api/files/') && !shouldCache(e.request)) {
+    return;
+  }
+
   e.respondWith(cacheFirst({ request: e.request, preloadResponsePromise: e.preloadResponse }));
 });
 
