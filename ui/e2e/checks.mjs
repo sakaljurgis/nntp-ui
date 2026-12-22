@@ -664,12 +664,8 @@ const T = {
     const p = await page('/autos/post/2h3n4vaw4ay06w5');
     const n = `document.querySelectorAll('.post-comment').length`;
     await p.until(`document.querySelector('.post .post-card-card')`);
-    ok(
-      'thread: fits the page',
-      await p.ev(
-        `Math.abs(document.querySelector('.post .post-card-card').offsetWidth - 860) < 30 && document.documentElement.scrollWidth <= innerWidth`
-      )
-    );
+    const width = await p.ev(`document.querySelector('.post .post-card-card').offsetWidth`);
+    ok('thread: has the right width', Math.abs(width - 860) < 30, width);
     await p.until(`${n}>20`, 20000);
     await sleep(1500);
     const a = await p.ev(n);

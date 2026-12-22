@@ -59,7 +59,7 @@ const runScenario = async (name, port) => {
       `--remote-debugging-port=${port}`,
       'about:blank',
     ],
-    { stdio: 'ignore' }
+    { stdio: 'ignore', detached: true }
   );
   const closed = new Promise((resolve) => browser.on('close', resolve));
   try {
@@ -80,7 +80,7 @@ const runScenario = async (name, port) => {
   } catch (error) {
     return { failed: true, output: `FAIL ${name} ${error.message}` };
   } finally {
-    browser.kill();
+    process.kill(-browser.pid, 'SIGKILL'); // With its child processes.
     await closed;
   }
 };
@@ -105,7 +105,14 @@ try {
 } finally {
   server.kill();
   // The processes of Chrome can still be writing to them for a moment.
-  rmSync(profiles, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  for (let i = 0; i < 30; i++) {
+    try {
+      rmSync(profiles, { recursive: true, force: true });
+      break;
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+  }
 }
 console.log(failed ? 'Some checks failed' : 'All checks passed');
 process.exitCode = failed ? 1 : 0;
