@@ -71,8 +71,9 @@ const PostCardHeadingDetails = ({
             proPic={post.author ? post.author.proPic : null}
             showProPic={showAuthorProPic}
             isSupporter={isAuthorSupporter}
-            noLink={isUsernameGhost}
+            noLink={true}
             proPicGhost={post.userDeleted}
+            noAtSign={true}
           />
           {userGroup !== 'normal' && (
             <span className="post-card-heading-user-group">{` ${toTitleCase(

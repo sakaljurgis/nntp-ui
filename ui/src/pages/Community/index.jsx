@@ -20,6 +20,7 @@ import NotFound from '../NotFound';
 import Banner from './Banner';
 import JoinButton from './JoinButton';
 import Rules from './Rules';
+import { fetchCommunity } from "../../api/group";
 
 const Community = () => {
   const { name } = useParams();
@@ -36,7 +37,8 @@ const Community = () => {
     setError(null);
     (async () => {
       try {
-        const res = await mfetch(`/api/communities/${name}?byName=true`);
+        // const res = await mfetch(`/api/communities/${name}?byName=true`);
+        const res = await fetchCommunity(name);
         if (!res.ok) {
           if (res.status === 404) {
             setError('notfound');
@@ -156,67 +158,67 @@ const Community = () => {
       </Helmet>
       <Sidebar />
       <main className="comm-content">
-        <header className="comm-main">
-          <div className="comm-main-top">
-            <div className="comm-main-bg">
-              <Banner community={community} />
-            </div>
-            <CommunityProPic
-              className="is-no-hover comm-main-profile"
-              name={community.name}
-              proPic={community.proPic}
-              size="large"
-            />
-            <div className="comm-main-top-bar">
-              <JoinButton className="comm-main-top-join-button" community={community} />
-              {/*loggedIn && (
-                <Dropdown target={<ButtonMore vertical />} aligned="right">
-                  <div className="dropdown-list">
-                    <div className="dropdown-item">Report</div>
-                  </div>
-                </Dropdown>
-              )*/}
-              {loggedIn && (
-                <Dropdown target={<ButtonMore />} aligned="right">
-                  <div className="dropdown-list">
-                    <button className="button-clear dropdown-item" onClick={toggleCommunityMute}>
-                      {muteDisplayText}
-                    </button>
-                    {renderCommunityShareButton()}
-                  </div>
-                </Dropdown>
-              )}
-            </div>
-          </div>
-          <div className="comm-main-title">
-            <h1>{community.name}</h1>
-            <div className="comm-main-followers">
-              {stringCount(community.noMembers, false, 'member')}
-            </div>
-            <div className="comm-main-description">
-              <ShowMoreBox showButton maxHeight="120px">
-                <MarkdownBody>{community.about}</MarkdownBody>
-              </ShowMoreBox>
-            </div>
-            <div className="comm-main-created-at">
-              {`Created on ${dateString1(community.createdAt)}.`}
-            </div>
-          </div>
-          <div className="tabs is-m">
-            <button
-              className={'button-clear tab-item' + (tab === 'posts' ? ' is-active' : '')}
-              onClick={() => setTab('posts')}
-            >
-              Posts
-            </button>
-            <button
-              className={'button-clear tab-item' + (tab === 'about' ? ' is-active' : '')}
-              onClick={() => setTab('about')}
-            >
-              About
-            </button>
-          </div>
-        </header>
+        {/*<header className="comm-main">*/}
+        {/*  <div className="comm-main-top">*/}
+        {/*    <div className="comm-main-bg">*/}
+        {/*      <Banner community={community} />*/}
+        {/*    </div>*/}
+        {/*    <CommunityProPic*/}
+        {/*      className="is-no-hover comm-main-profile"*/}
+        {/*      name={community.name}*/}
+        {/*      proPic={community.proPic}*/}
+        {/*      size="large"*/}
+        {/*    />*/}
+        {/*    <div className="comm-main-top-bar">*/}
+        {/*      <JoinButton className="comm-main-top-join-button" community={community} />*/}
+        {/*      /!*loggedIn && (*/}
+        {/*        <Dropdown target={<ButtonMore vertical />} aligned="right">*/}
+        {/*          <div className="dropdown-list">*/}
+        {/*            <div className="dropdown-item">Report</div>*/}
+        {/*          </div>*/}
+        {/*        </Dropdown>*/}
+        {/*      )*!/*/}
+        {/*      {loggedIn && (*/}
+        {/*        <Dropdown target={<ButtonMore />} aligned="right">*/}
+        {/*          <div className="dropdown-list">*/}
+        {/*            <button className="button-clear dropdown-item" onClick={toggleCommunityMute}>*/}
+        {/*              {muteDisplayText}*/}
+        {/*            </button>*/}
+        {/*            {renderCommunityShareButton()}*/}
+        {/*          </div>*/}
+        {/*        </Dropdown>*/}
+        {/*      )}*/}
+        {/*    </div>*/}
+        {/*  </div>*/}
+        {/*  <div className="comm-main-title">*/}
+        {/*    <h1>{community.name}</h1>*/}
+        {/*    <div className="comm-main-followers">*/}
+        {/*      {stringCount(community.noMembers, false, 'member')}*/}
+        {/*    </div>*/}
+        {/*    <div className="comm-main-description">*/}
+        {/*      <ShowMoreBox showButton maxHeight="120px">*/}
+        {/*        <MarkdownBody>{community.about}</MarkdownBody>*/}
+        {/*      </ShowMoreBox>*/}
+        {/*    </div>*/}
+        {/*    <div className="comm-main-created-at">*/}
+        {/*      {`Created on ${dateString1(community.createdAt)}.`}*/}
+        {/*    </div>*/}
+        {/*  </div>*/}
+        {/*  <div className="tabs is-m">*/}
+        {/*    <button*/}
+        {/*      className={'button-clear tab-item' + (tab === 'posts' ? ' is-active' : '')}*/}
+        {/*      onClick={() => setTab('posts')}*/}
+        {/*    >*/}
+        {/*      Posts*/}
+        {/*    </button>*/}
+        {/*    <button*/}
+        {/*      className={'button-clear tab-item' + (tab === 'about' ? ' is-active' : '')}*/}
+        {/*      onClick={() => setTab('about')}*/}
+        {/*    >*/}
+        {/*      About*/}
+        {/*    </button>*/}
+        {/*  </div>*/}
+        {/*</header>*/}
         {loggedIn && <div className="comm-action-buttons-m">{renderActionButtons()}</div>}
         <div className="comm-posts">
           {tab === 'posts' && <PostsFeed communityId={community.id} />}
@@ -228,12 +230,12 @@ const Community = () => {
           )}
         </div>
       </main>
-      <aside className="sidebar-right is-custom-scrollbar is-v2">
-        {loggedIn && renderActionButtons()}
-        {renderRules()}
-        {renderModeratorsList()}
-        <MiniFooter />
-      </aside>
+      {/*<aside className="sidebar-right is-custom-scrollbar is-v2">*/}
+      {/*  {loggedIn && renderActionButtons()}*/}
+      {/*  {renderRules()}*/}
+      {/*  {renderModeratorsList()}*/}
+      {/*  <MiniFooter />*/}
+      {/*</aside>*/}
     </div>
   );
 };

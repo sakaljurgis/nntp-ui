@@ -102,6 +102,7 @@ const List = () => {
           disableEmbeds={user && user.embedsOff}
           onRemoveFromList={viewerListOwner ? () => handleRemoveFromList(item.item, 'post') : null}
           compact={compact}
+          hideVoting={true}
         />
       );
     }

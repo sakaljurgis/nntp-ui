@@ -110,41 +110,41 @@ const Navbar = ({ offline = false }) => {
           >
             {import.meta.env.VITE_SITENAME}
           </Link>
-          <Search />
+          {location.pathname === '/' && <Search />}
         </div>
         <div className="right">
-          {import.meta.env.MODE !== 'production' && (
-            <button
-              className="button-text is-no-m"
-              onClick={() => dispatch(chatOpenToggled())}
-              disabled={offline}
-            >
-              Chat
-            </button>
-          )}
+          {/*{import.meta.env.MODE !== 'production' && (*/}
+          {/*  <button*/}
+          {/*    className="button-text is-no-m"*/}
+          {/*    onClick={() => dispatch(chatOpenToggled())}*/}
+          {/*    disabled={offline}*/}
+          {/*  >*/}
+          {/*    Chat*/}
+          {/*  </button>*/}
+          {/*)}*/}
           {import.meta.env.MODE !== 'production' && (
             <Link className="is-no-m" to="/elements">
               Elements
             </Link>
           )}
-          {!loggedIn && (
-            <>
-              <button
-                className="button-text"
-                onClick={() => dispatch(loginModalOpened())}
-                disabled={offline}
-              >
-                Login
-              </button>
-              <button
-                className="button-main"
-                onClick={() => dispatch(signupModalOpened())}
-                disabled={offline}
-              >
-                Create account
-              </button>
-            </>
-          )}
+          {/*{!loggedIn && (*/}
+          {/*  <>*/}
+          {/*    <button*/}
+          {/*      className="button-text"*/}
+          {/*      onClick={() => dispatch(loginModalOpened())}*/}
+          {/*      disabled={offline}*/}
+          {/*    >*/}
+          {/*      Login*/}
+          {/*    </button>*/}
+          {/*    <button*/}
+          {/*      className="button-main"*/}
+          {/*      onClick={() => dispatch(signupModalOpened())}*/}
+          {/*      disabled={offline}*/}
+          {/*    >*/}
+          {/*      Create account*/}
+          {/*    </button>*/}
+          {/*  </>*/}
+          {/*)}*/}
           {/*<ButtonSearch />*/}
           {loggedIn && (
             <Link to="/notifications" onClick={handleNotifIconClick}>

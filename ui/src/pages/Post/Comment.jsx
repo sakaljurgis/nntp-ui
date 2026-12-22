@@ -24,6 +24,10 @@ import {
 import { userHasSupporterBadge } from '../User';
 import AddComment from './AddComment';
 import CommentShareButton, { CommentShareDropdownItems } from './CommentShareButton';
+import Image from "../../components/PostCard/Image.jsx";
+import PostImageGallery from "../../components/PostImageGallery.jsx";
+import Modal from "../../components/Modal";
+import { ButtonClose } from '../../components/Button';
 
 const Diagnostics = false; // import.meta.env.MODE !== 'production';
 const MaxCommentDepth = 15;
@@ -81,6 +85,12 @@ const Comment = ({
     _setIsReplying(false);
     setSelection('');
   };
+
+  const [showRawOpen, setShowRawOpen] = useState(false);
+  const handleOnShowRaw = () => {
+    console.log(comment);
+    setShowRawOpen(true);
+  }
 
   const handleOnReply = () => {
     if (!loggedIn) {
@@ -318,8 +328,8 @@ const Comment = ({
         proPicGhost={isUsernameHidden}
         showProPic={isMobile && showAuthorProPic}
         isSupporter={isAuthorSupporter}
-        noAtSign
-        noLink={isUsernameHidden}
+        noAtSign={true}
+        noLink={true}
       />
     );
   };
@@ -485,6 +495,17 @@ const Comment = ({
       >
         Are you sure you want to delete the comment?
       </ModalConfirm>
+      <Modal open={showRawOpen} onClose={() => setShowRawOpen(false)}>
+        <div className="modal-card is-center" style={{ width: '100%', maxWidth: 'revert-layer' }}>
+          <div className="modal-card-head">
+            <div className="modal-card-title">{comment.title}</div>
+            <ButtonClose onClick={() => setShowRawOpen(false)} />
+          </div>
+          <div className="modal-card-content">
+            <pre>{comment.bodyRaw}</pre>
+          </div>
+        </div>
+      </Modal>
       <div className="post-comment-left">
         <div className="post-comment-collapse" onClick={handleLineClick}>
           {/*<div className="post-comment-collapse-minus"></div>*/}
@@ -545,9 +566,15 @@ const Comment = ({
             }}
           >
             {!purged && (
-              <ShowMoreBox showButton maxHeight="500px">
-                <MarkdownBody>{mutedUserHidden ? mutedText : comment.body}</MarkdownBody>
-              </ShowMoreBox>
+              <div>
+                {comment.images.length > 0 && (
+                  <PostImageGallery post={comment} isMobile={isMobile} />
+                )}
+
+                <ShowMoreBox showButton maxHeight="500px">
+                  <MarkdownBody>{mutedUserHidden ? mutedText : comment.body}</MarkdownBody>
+                </ShowMoreBox>
+              </div>
             )}
             {deleted && <div className="post-comment-text-sign">{deletedText}</div>}
           </div>
@@ -562,48 +589,48 @@ const Comment = ({
           </div>
         )}
         <div className="post-comment-buttons" style={{ position: 'relative', zIndex: 2000000 }}>
-          <button
-            className="button-text post-comment-buttons-vote is-up"
-            style={upCls}
-            disabled={disabled}
-            onClick={() => handleVote(true)}
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-              <path
-                d="m19.707 9.293-7-7a1 1 0 0 0-1.414 0l-7 7A1 1 0 0 0 5 11h3v10a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V11h3a1 1 0 0 0 .707-1.707z"
-                fill="currentColor"
-                data-name="Up"
-              />
-            </svg>
-          </button>
-          <div className={'post-comment-points' + (deleted ? ' is-grayed' : '')}>
-            {kRound(upvotes)}
-          </div>
-          <button
-            className="button-text post-comment-buttons-vote is-down"
-            style={downCls}
-            disabled={disabled}
-            onClick={() => handleVote(false)}
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-              <path
-                d="m19.707 9.293-7-7a1 1 0 0 0-1.414 0l-7 7A1 1 0 0 0 5 11h3v10a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V11h3a1 1 0 0 0 .707-1.707z"
-                fill="currentColor"
-                data-name="Up"
-              />
-            </svg>
-          </button>
-          <div className="post-comment-points is-grayed">{kRound(downvotes)}</div>
-          {!deleted && (
-            <button
-              className="button-text"
-              onClick={handleOnReply}
-              title={comment.depth === MaxCommentDepth ? 'Thread too deep.' : ''}
-              disabled={!canComment || comment.depth === MaxCommentDepth}
-            >
-              Reply
-            </button>
-          )}
+          {/*<button*/}
+          {/*  className="button-text post-comment-buttons-vote is-up"*/}
+          {/*  style={upCls}*/}
+          {/*  disabled={disabled}*/}
+          {/*  onClick={() => handleVote(true)}*/}
+          {/*>*/}
+          {/*  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">*/}
+          {/*    <path*/}
+          {/*      d="m19.707 9.293-7-7a1 1 0 0 0-1.414 0l-7 7A1 1 0 0 0 5 11h3v10a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V11h3a1 1 0 0 0 .707-1.707z"*/}
+          {/*      fill="currentColor"*/}
+          {/*      data-name="Up"*/}
+          {/*    />*/}
+          {/*  </svg>*/}
+          {/*</button>*/}
+          {/*<div className={'post-comment-points' + (deleted ? ' is-grayed' : '')}>*/}
+          {/*  {kRound(upvotes)}*/}
+          {/*</div>*/}
+          {/*<button*/}
+          {/*  className="button-text post-comment-buttons-vote is-down"*/}
+          {/*  style={downCls}*/}
+          {/*  disabled={disabled}*/}
+          {/*  onClick={() => handleVote(false)}*/}
+          {/*>*/}
+          {/*  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">*/}
+          {/*    <path*/}
+          {/*      d="m19.707 9.293-7-7a1 1 0 0 0-1.414 0l-7 7A1 1 0 0 0 5 11h3v10a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V11h3a1 1 0 0 0 .707-1.707z"*/}
+          {/*      fill="currentColor"*/}
+          {/*      data-name="Up"*/}
+          {/*    />*/}
+          {/*  </svg>*/}
+          {/*</button>*/}
+          {/*<div className="post-comment-points is-grayed">{kRound(downvotes)}</div>*/}
+          {/*{!deleted && (*/}
+          {/*  <button*/}
+          {/*    className="button-text"*/}
+          {/*    onClick={handleOnReply}*/}
+          {/*    title={comment.depth === MaxCommentDepth ? 'Thread too deep.' : ''}*/}
+          {/*    disabled={!canComment || comment.depth === MaxCommentDepth}*/}
+          {/*  >*/}
+          {/*    Reply*/}
+          {/*  </button>*/}
+          {/*)}*/}
           {!deleted && isMobile && (
             <>
               {showReport && (
@@ -693,6 +720,13 @@ const Comment = ({
               )}
             </>
           )}
+          <button
+            className="button-text"
+            onClick={handleOnShowRaw}
+            title={''}
+          >
+            Show raw message
+          </button>
         </div>
         {loggedIn && isReplying && canComment && (
           <AddComment

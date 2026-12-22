@@ -51,6 +51,7 @@ import {
   userLoggedIn,
 } from './slices/mainSlice';
 import LoginForm from './views/LoginForm';
+import { fetchInitial } from "./api/initial";
 
 // Value taken from _mixins.scss file.
 const tabletBreakpoint = 1170;
@@ -89,7 +90,8 @@ const App = () => {
       // See if user is logged in. This is the first API call.
       try {
         // const initial = await mfetchjson('/api/_initial');
-        const res = await fetch('/api/_initial');
+        // const res = await fetch('/api/_initial');
+        const res = await fetchInitial();
 
         if (!res.ok) {
           if (res.status === 408) {
@@ -299,7 +301,7 @@ const AppSwitch = () => {
         <Route exact path={['/', '/subscriptions', '/all']}>
           <Home />
         </Route>
-        <Route exact path="/communities">
+        <Route exact path="/groups">
           <AllCommunities />
         </Route>
         <ProtectedRoute path="/admin">

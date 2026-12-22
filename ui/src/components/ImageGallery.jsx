@@ -92,20 +92,24 @@ const ImageGallery = ({
 
   return (
     <div className={'image-gallery' + (className ? ` ${className}` : '')} {...props}>
-      <div
-        className="image-gallery-next-btn is-button is-previous"
-        onClick={() => setCurrentImageIndex(showLeftArrow ? (n) => n - 1 : numImages - 1)}
-      >
-        {nextIcon}
-      </div>
-      <div
-        className="image-gallery-next-btn is-button"
-        onClick={() => setCurrentImageIndex(showRightArrow ? (n) => n + 1 : 0)}
-      >
-        {nextIcon}
-      </div>
+      {showLeftArrow && (
+        <div
+          className="image-gallery-next-btn is-button is-previous"
+          onClick={() => setCurrentImageIndex(showLeftArrow ? (n) => n - 1 : numImages - 1)}
+        >
+          {nextIcon}
+        </div>
+      )}
+      {showRightArrow && (
+        <div
+          className="image-gallery-next-btn is-button"
+          onClick={() => setCurrentImageIndex(showRightArrow ? (n) => n + 1 : 0)}
+        >
+          {nextIcon}
+        </div>
+      )}
       {renderImages()}
-      {renderDots()}
+      {numImages > 1 && renderDots()}
     </div>
   );
 };

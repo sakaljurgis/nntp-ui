@@ -36,24 +36,24 @@ const Home = () => {
     localStorage.getItem('neverShowInstallBanner') === 'true'
   );
 
-  useEffect(() => {
-    if (!isDeviceStandalone() || !neverShowBanner) {
-      if ('onbeforeinstallprompt' in window) {
-        window.addEventListener('beforeinstallprompt', (e) => {
-          e.preventDefault();
-          dispatch(showAppInstallButton(true, e));
-        });
-        if (window.appData && window.appData.deferredInstallPrompt) {
-          dispatch(showAppInstallButton(true, window.appData.deferredInstallPrompt));
-        }
-      } else {
-        // probably iOS
-        if (isDeviceIos()) {
-          dispatch(showAppInstallButton(true));
-        }
-      }
-    }
-  }, [dispatch, neverShowBanner]);
+  // useEffect(() => {
+  //   if (!isDeviceStandalone() || !neverShowBanner) {
+  //     if ('onbeforeinstallprompt' in window) {
+  //       window.addEventListener('beforeinstallprompt', (e) => {
+  //         e.preventDefault();
+  //         dispatch(showAppInstallButton(true, e));
+  //       });
+  //       if (window.appData && window.appData.deferredInstallPrompt) {
+  //         dispatch(showAppInstallButton(true, window.appData.deferredInstallPrompt));
+  //       }
+  //     } else {
+  //       // probably iOS
+  //       if (isDeviceIos()) {
+  //         dispatch(showAppInstallButton(true));
+  //       }
+  //     }
+  //   }
+  // }, [dispatch, neverShowBanner]);
 
   const handleNeverShowBanner = () => {
     localStorage.setItem('neverShowInstallBanner', 'true');
@@ -64,17 +64,17 @@ const Home = () => {
     <div className="page-content page-home wrap page-grid">
       <Sidebar />
       <main className="posts">
-        {showInstallPrompt && !neverShowBanner && (
-          <div className="banner-install is-m">
-            <div className="banner-install-text">Get the app for a better experience.</div>
-            <div className="banner-install-actions">
-              <ButtonAppInstall className="banner-install-button" deferredPrompt={deferredPrompt}>
-                Install
-              </ButtonAppInstall>
-              <ButtonClose onClick={handleNeverShowBanner} style={{ color: "inherit" }} />
-            </div>
-          </div>
-        )}
+        {/*{showInstallPrompt && !neverShowBanner && (*/}
+        {/*  <div className="banner-install is-m">*/}
+        {/*    <div className="banner-install-text">Get the app for a better experience.</div>*/}
+        {/*    <div className="banner-install-actions">*/}
+        {/*      <ButtonAppInstall className="banner-install-button" deferredPrompt={deferredPrompt}>*/}
+        {/*        Install*/}
+        {/*      </ButtonAppInstall>*/}
+        {/*      <ButtonClose onClick={handleNeverShowBanner} style={{ color: "inherit" }} />*/}
+        {/*    </div>*/}
+        {/*  </div>*/}
+        {/*)}*/}
         {loggedIn && (
           <Link className="button button-main home-btn-new-post is-m" to="/new">
             Create post
@@ -100,6 +100,7 @@ const Home = () => {
           <PostCard initialPost={templatePost} compact={true} />
         </div>
       </div>*/}
+      {/*
       <aside className="sidebar-right is-custom-scrollbar is-v2'">
         {!loggedIn && (
           <div className="card card-sub card-padding">
@@ -109,6 +110,7 @@ const Home = () => {
         <WelcomeBanner />
         <MiniFooter />
       </aside>
+      */}
     </div>
   );
 };

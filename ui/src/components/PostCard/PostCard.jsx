@@ -17,6 +17,7 @@ import Image from './Image';
 import LinkImage from './LinkImage';
 import PostCardHeadingDetails from './PostCardHeadingDetails';
 import PostVotes from './PostVotes';
+import TimeAgo from "../TimeAgo.jsx";
 
 const PostCard = ({
   index = 100, // index in feed
@@ -235,7 +236,8 @@ const PostCard = ({
               loading={imageLoadingStyle}
             />
           )}
-          {showImage && post.images.length > 1 && (
+          {/*{post.images.length > 1 && (*/}
+          {post.images.length > 0 && (
             <PostImageGallery post={post} isMobile={isMobile} />
           )}
         </div>
@@ -262,7 +264,12 @@ const PostCard = ({
                   fill="currentColor"
                 />
               </svg>
-              <span>{stringCount(post.noComments, false, 'comment')}</span>
+              <span>{stringCount(post.noComments, false, 'reply', 'replies')}</span>
+              {post.lastActivityAt && (
+                <span>
+                  Latest<TimeAgo className="post-card-heading-ago" time={post.lastActivityAt} short={isMobile} />
+                </span>
+              )}
             </Link>
           </div>
           <div className="right">

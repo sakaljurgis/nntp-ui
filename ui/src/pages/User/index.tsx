@@ -242,6 +242,7 @@ const User = () => {
           initialPost={item.item as Post}
           disableEmbeds={user && user.embedsOff}
           compact={compact}
+          hideVoting={true}
         />
       );
     }

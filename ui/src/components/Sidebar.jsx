@@ -132,7 +132,7 @@ const Sidebar = ({ isMobile = false }) => {
         <nav className="sidebar-list">
           {isMobile && (
             <div className="sidebar-item is-search">
-              <Search />
+              {/*<Search />*/}
             </div>
           )}
           <Link to={homePageLink('/')} className="sidebar-item with-image" onClick={handleClose}>
@@ -161,7 +161,7 @@ const Sidebar = ({ isMobile = false }) => {
               <span>{homeFeed === 'all' ? 'Subscriptions' : 'All'}</span>
             </Link>
           )}
-          <Link to="/communities" className="sidebar-item with-image" onClick={handleClose}>
+          <Link to="/groups" className="sidebar-item with-image" onClick={handleClose}>
             <svg
               width="24"
               height="24"
@@ -174,79 +174,79 @@ const Sidebar = ({ isMobile = false }) => {
                 fill="currentColor"
               />
             </svg>
-            <span>Communities</span>
+            <span>Groups</span>
           </Link>
-          <Link to="/guidelines" className="sidebar-item with-image" onClick={handleClose}>
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M18.5408 4.11984L13.0408 2.05984C12.4708 1.84984 11.5408 1.84984 10.9708 2.05984L5.47078 4.11984C4.41078 4.51984 3.55078 5.75984 3.55078 6.88984V14.9898C3.55078 15.7998 4.08078 16.8698 4.73078 17.3498L10.2308 21.4598C11.2008 22.1898 12.7908 22.1898 13.7608 21.4598L19.2608 17.3498C19.9108 16.8598 20.4408 15.7998 20.4408 14.9898V6.88984C20.4508 5.75984 19.5908 4.51984 18.5408 4.11984ZM15.4808 9.71984L11.1808 14.0198C11.0308 14.1698 10.8408 14.2398 10.6508 14.2398C10.4608 14.2398 10.2708 14.1698 10.1208 14.0198L8.52078 12.3998C8.23078 12.1098 8.23078 11.6298 8.52078 11.3398C8.81078 11.0498 9.29078 11.0498 9.58078 11.3398L10.6608 12.4198L14.4308 8.64984C14.7208 8.35984 15.2008 8.35984 15.4908 8.64984C15.7808 8.93984 15.7808 9.42984 15.4808 9.71984Z"
-                fill="currentColor"
-              />
-            </svg>
-            <span>Guidelines</span>
-          </Link>
-          <Link to="/terms" className="sidebar-item with-image is-m" onClick={handleClose}>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              height="24px"
-              viewBox="0 0 24 24"
-              width="24px"
-              fill="currentColor"
-            >
-              <path d="M0 0h24v24H0V0z" fill="none" />
-              <path d="M14.59 2.59c-.38-.38-.89-.59-1.42-.59H6c-1.1 0-2 .9-2 2v16c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8.83c0-.53-.21-1.04-.59-1.41l-4.82-4.83zM15 18H9c-.55 0-1-.45-1-1s.45-1 1-1h6c.55 0 1 .45 1 1s-.45 1-1 1zm0-4H9c-.55 0-1-.45-1-1s.45-1 1-1h6c.55 0 1 .45 1 1s-.45 1-1 1zm-2-6V3.5L18.5 9H14c-.55 0-1-.45-1-1z" />
-            </svg>
-            <span>Terms</span>
-          </Link>
-          <Link to="/privacy-policy" className="sidebar-item with-image is-m" onClick={handleClose}>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              height="24px"
-              viewBox="0 0 24 24"
-              width="24px"
-              fill="currentColor"
-            >
-              <path d="M0 0h24v24H0V0z" fill="none" />
-              <path d="M16.5 12c1.38 0 2.49-1.12 2.49-2.5S17.88 7 16.5 7 14 8.12 14 9.5s1.12 2.5 2.5 2.5zM9 11c1.66 0 2.99-1.34 2.99-3S10.66 5 9 5 6 6.34 6 8s1.34 3 3 3zm7.5 3c-1.83 0-5.5.92-5.5 2.75V18c0 .55.45 1 1 1h9c.55 0 1-.45 1-1v-1.25c0-1.83-3.67-2.75-5.5-2.75zM9 13c-2.33 0-7 1.17-7 3.5V18c0 .55.45 1 1 1h6v-2.25c0-.85.33-2.34 2.37-3.47C10.5 13.1 9.66 13 9 13z" />
-            </svg>
-            <span>Privacy</span>
-          </Link>
-          <a
-            href={`mailto:${import.meta.env.VITE_EMAILCONTACT}`}
-            className="sidebar-item with-image is-m"
-            onClick={handleClose}
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              height="24px"
-              viewBox="0 0 24 24"
-              width="24px"
-              fill="currentColor"
-            >
-              <path d="M0 0h24v24H0V0z" fill="none" />
-              <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-.4 4.25l-7.07 4.42c-.32.2-.74.2-1.06 0L4.4 8.25c-.25-.16-.4-.43-.4-.72 0-.67.73-1.07 1.3-.72L12 11l6.7-4.19c.57-.35 1.3.05 1.3.72 0 .29-.15.56-.4.72z" />
-            </svg>
-            <span>Contact</span>
-          </a>
-          <Link to="/about" className="sidebar-item with-image is-m" onClick={handleClose}>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              height="24px"
-              viewBox="0 0 24 24"
-              width="24px"
-              fill="currentColor"
-            >
-              <path d="M0 0h24v24H0V0z" fill="none" />
-              <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm3.23 15.39L12 15.45l-3.22 1.94c-.38.23-.85-.11-.75-.54l.85-3.66-2.83-2.45c-.33-.29-.15-.84.29-.88l3.74-.32 1.46-3.45c.17-.41.75-.41.92 0l1.46 3.44 3.74.32c.44.04.62.59.28.88l-2.83 2.45.85 3.67c.1.43-.36.77-.74.54z" />
-            </svg>
-            <span>About</span>
-          </Link>
+          {/*<Link to="/guidelines" className="sidebar-item with-image" onClick={handleClose}>*/}
+          {/*  <svg*/}
+          {/*    width="24"*/}
+          {/*    height="24"*/}
+          {/*    viewBox="0 0 24 24"*/}
+          {/*    fill="none"*/}
+          {/*    xmlns="http://www.w3.org/2000/svg"*/}
+          {/*  >*/}
+          {/*    <path*/}
+          {/*      d="M18.5408 4.11984L13.0408 2.05984C12.4708 1.84984 11.5408 1.84984 10.9708 2.05984L5.47078 4.11984C4.41078 4.51984 3.55078 5.75984 3.55078 6.88984V14.9898C3.55078 15.7998 4.08078 16.8698 4.73078 17.3498L10.2308 21.4598C11.2008 22.1898 12.7908 22.1898 13.7608 21.4598L19.2608 17.3498C19.9108 16.8598 20.4408 15.7998 20.4408 14.9898V6.88984C20.4508 5.75984 19.5908 4.51984 18.5408 4.11984ZM15.4808 9.71984L11.1808 14.0198C11.0308 14.1698 10.8408 14.2398 10.6508 14.2398C10.4608 14.2398 10.2708 14.1698 10.1208 14.0198L8.52078 12.3998C8.23078 12.1098 8.23078 11.6298 8.52078 11.3398C8.81078 11.0498 9.29078 11.0498 9.58078 11.3398L10.6608 12.4198L14.4308 8.64984C14.7208 8.35984 15.2008 8.35984 15.4908 8.64984C15.7808 8.93984 15.7808 9.42984 15.4808 9.71984Z"*/}
+          {/*      fill="currentColor"*/}
+          {/*    />*/}
+          {/*  </svg>*/}
+          {/*  <span>Guidelines</span>*/}
+          {/*</Link>*/}
+          {/*<Link to="/terms" className="sidebar-item with-image is-m" onClick={handleClose}>*/}
+          {/*  <svg*/}
+          {/*    xmlns="http://www.w3.org/2000/svg"*/}
+          {/*    height="24px"*/}
+          {/*    viewBox="0 0 24 24"*/}
+          {/*    width="24px"*/}
+          {/*    fill="currentColor"*/}
+          {/*  >*/}
+          {/*    <path d="M0 0h24v24H0V0z" fill="none" />*/}
+          {/*    <path d="M14.59 2.59c-.38-.38-.89-.59-1.42-.59H6c-1.1 0-2 .9-2 2v16c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8.83c0-.53-.21-1.04-.59-1.41l-4.82-4.83zM15 18H9c-.55 0-1-.45-1-1s.45-1 1-1h6c.55 0 1 .45 1 1s-.45 1-1 1zm0-4H9c-.55 0-1-.45-1-1s.45-1 1-1h6c.55 0 1 .45 1 1s-.45 1-1 1zm-2-6V3.5L18.5 9H14c-.55 0-1-.45-1-1z" />*/}
+          {/*  </svg>*/}
+          {/*  <span>Terms</span>*/}
+          {/*</Link>*/}
+          {/*<Link to="/privacy-policy" className="sidebar-item with-image is-m" onClick={handleClose}>*/}
+          {/*  <svg*/}
+          {/*    xmlns="http://www.w3.org/2000/svg"*/}
+          {/*    height="24px"*/}
+          {/*    viewBox="0 0 24 24"*/}
+          {/*    width="24px"*/}
+          {/*    fill="currentColor"*/}
+          {/*  >*/}
+          {/*    <path d="M0 0h24v24H0V0z" fill="none" />*/}
+          {/*    <path d="M16.5 12c1.38 0 2.49-1.12 2.49-2.5S17.88 7 16.5 7 14 8.12 14 9.5s1.12 2.5 2.5 2.5zM9 11c1.66 0 2.99-1.34 2.99-3S10.66 5 9 5 6 6.34 6 8s1.34 3 3 3zm7.5 3c-1.83 0-5.5.92-5.5 2.75V18c0 .55.45 1 1 1h9c.55 0 1-.45 1-1v-1.25c0-1.83-3.67-2.75-5.5-2.75zM9 13c-2.33 0-7 1.17-7 3.5V18c0 .55.45 1 1 1h6v-2.25c0-.85.33-2.34 2.37-3.47C10.5 13.1 9.66 13 9 13z" />*/}
+          {/*  </svg>*/}
+          {/*  <span>Privacy</span>*/}
+          {/*</Link>*/}
+          {/*<a*/}
+          {/*  href={`mailto:${import.meta.env.VITE_EMAILCONTACT}`}*/}
+          {/*  className="sidebar-item with-image is-m"*/}
+          {/*  onClick={handleClose}*/}
+          {/*>*/}
+          {/*  <svg*/}
+          {/*    xmlns="http://www.w3.org/2000/svg"*/}
+          {/*    height="24px"*/}
+          {/*    viewBox="0 0 24 24"*/}
+          {/*    width="24px"*/}
+          {/*    fill="currentColor"*/}
+          {/*  >*/}
+          {/*    <path d="M0 0h24v24H0V0z" fill="none" />*/}
+          {/*    <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-.4 4.25l-7.07 4.42c-.32.2-.74.2-1.06 0L4.4 8.25c-.25-.16-.4-.43-.4-.72 0-.67.73-1.07 1.3-.72L12 11l6.7-4.19c.57-.35 1.3.05 1.3.72 0 .29-.15.56-.4.72z" />*/}
+          {/*  </svg>*/}
+          {/*  <span>Contact</span>*/}
+          {/*</a>*/}
+          {/*<Link to="/about" className="sidebar-item with-image is-m" onClick={handleClose}>*/}
+          {/*  <svg*/}
+          {/*    xmlns="http://www.w3.org/2000/svg"*/}
+          {/*    height="24px"*/}
+          {/*    viewBox="0 0 24 24"*/}
+          {/*    width="24px"*/}
+          {/*    fill="currentColor"*/}
+          {/*  >*/}
+          {/*    <path d="M0 0h24v24H0V0z" fill="none" />*/}
+          {/*    <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm3.23 15.39L12 15.45l-3.22 1.94c-.38.23-.85-.11-.75-.54l.85-3.66-2.83-2.45c-.33-.29-.15-.84.29-.88l3.74-.32 1.46-3.45c.17-.41.75-.41.92 0l1.46 3.44 3.74.32c.44.04.62.59.28.88l-2.83 2.45.85 3.67c.1.43-.36.77-.74.54z" />*/}
+          {/*  </svg>*/}
+          {/*  <span>About</span>*/}
+          {/*</Link>*/}
           {/*
           <div className="sidebar-item with-image">
             <svg
@@ -293,7 +293,7 @@ const Sidebar = ({ isMobile = false }) => {
               ))}
             </>
           )}
-          <div className="sidebar-topic">{loggedIn ? 'My communities' : 'Communities'}</div>
+          <div className="sidebar-topic">{loggedIn ? 'My groups' : 'Groups'}</div>
           {renderCommunitiesList()}
           {/*
           <div className="sidebar-topic">Social</div>
@@ -408,7 +408,7 @@ const Sidebar = ({ isMobile = false }) => {
             )}
           </div>
         </nav>
-        <WelcomeBanner className="is-m" hideIfMember />
+        {/*<WelcomeBanner className="is-m" hideIfMember />*/}
       </div>
     </aside>
   );

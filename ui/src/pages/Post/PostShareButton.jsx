@@ -79,22 +79,22 @@ const PostShareButton = ({ post }) => {
   return (
     <Dropdown target={<Target />}>
       <div className="dropdown-list">
-        <a
-          className="button-clear dropdown-item"
-          target="_blank"
-          href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(twitterText)}`}
-          rel="noreferrer"
-        >
-          To Twitter / X
-        </a>
-        <a
-          className="button-clear dropdown-item"
-          target="_blank"
-          href={`https://www.facebook.com/sharer.php?u=${url}`}
-          rel="noreferrer"
-        >
-          To Facebook
-        </a>
+        {/*<a*/}
+        {/*  className="button-clear dropdown-item"*/}
+        {/*  target="_blank"*/}
+        {/*  href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(twitterText)}`}*/}
+        {/*  rel="noreferrer"*/}
+        {/*>*/}
+        {/*  To Twitter / X*/}
+        {/*</a>*/}
+        {/*<a*/}
+        {/*  className="button-clear dropdown-item"*/}
+        {/*  target="_blank"*/}
+        {/*  href={`https://www.facebook.com/sharer.php?u=${url}`}*/}
+        {/*  rel="noreferrer"*/}
+        {/*>*/}
+        {/*  To Facebook*/}
+        {/*</a>*/}
         <button className="button-clear dropdown-item" onClick={handleCopyURL}>
           Copy URL
         </button>

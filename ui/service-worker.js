@@ -3,10 +3,25 @@ const SW_BUILD_ID = import.meta.env.VITE_SW_BUILD_ID;
 // Log the service-worker version for debugging.
 console.log(`Service worker version: ${SW_BUILD_ID}`);
 
+// const cacheEndpoints = async (urls = []) => {
+//   const cache = await caches.open(SW_BUILD_ID);
+//   await cache.addAll(urls);
+// };
+
 const cacheEndpoints = async (urls = []) => {
   const cache = await caches.open(SW_BUILD_ID);
-  await cache.addAll(urls);
+
+  if (urls.includes('/')) {
+    const freshIndex = await fetch('/', { cache: 'reload' });
+    await cache.put('/', freshIndex);
+  }
+
+  const remaining = urls.filter((url) => url !== '/');
+  if (remaining.length) {
+    await cache.addAll(remaining);
+  }
 };
+
 
 const putInCache = async (request, response) => {
   // If the headers contain an x-service-worker-cache header or if the response

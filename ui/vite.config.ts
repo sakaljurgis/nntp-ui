@@ -1,89 +1,32 @@
-/* eslint-disable no-undef */
 import react from '@vitejs/plugin-react';
-import fs from 'fs';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import viteCompression from 'vite-plugin-compression';
-import YAML from 'yaml';
-import { hostnameToURL } from './src/helper';
+import { siteConfig } from './site.config';
 
-const { define: yamlConfigDefine, config: yamlConfig } = parseYamlConfigFile();
+const define = Object.fromEntries(
+  Object.entries(siteConfig).map(([key, value]) => [
+    `import.meta.env.VITE_${key.toUpperCase()}`,
+    JSON.stringify(value),
+  ])
+);
 
-const proxyAddr = hostnameToURL(process.env.VITE_DEV_PROXY ?? yamlConfig.addr);
+export default defineConfig(({ mode }) => {
+  // Not prefixed with VITE_, so that the address doesn't end up in the build.
+  const target =
+    loadEnv(mode, import.meta.dirname, 'POCKETBASE_').POCKETBASE_URL || 'http://127.0.0.1:8090';
+  const proxy = { target, changeOrigin: true };
 
-export default defineConfig({
-  plugins: [react(), viteCompression(), viteCompression({ algorithm: 'brotliCompress' })],
-  server: {
-    proxy: {
-      '/api': {
-        target: proxyAddr,
-        secure: false,
-      },
-      '/images': {
-        target: proxyAddr,
-        secure: false,
+  return {
+    plugins: [react(), viteCompression(), viteCompression({ algorithm: 'brotliCompress' })],
+    server: {
+      proxy: {
+        '/api': proxy,
+        '^/search\\?q=': proxy,
       },
     },
-  },
-  build: {
-    emptyOutDir: false,
-  },
-  define: yamlConfigDefine,
-});
-
-/**
- * AppConfig contains a subset of the config values in the config.yaml file.
- *
- */
-interface AppConfig {
-  addr: string;
-  siteName: string;
-  captchaSiteKey: string;
-  emailContact: string;
-  facebookURL: string;
-  twitterURL: string;
-  instagramURL: string;
-  discordURL: string;
-  githubURL: string;
-  substackURL: string;
-  disableImagePosts: boolean;
-  disableForumCreation: boolean;
-  forumCreationReqPoints: number;
-  defaultFeedSort: string;
-  maxImagesPerPost: number;
-}
-
-function parseYamlConfigFile(): { define: { [index: string]: string }; config: AppConfig } {
-  const configFile = YAML.parse(fs.readFileSync('../ui-config.yaml', 'utf-8'));
-  if (typeof configFile !== 'object') {
-    throw new Error('config.yaml file is not an object');
-  }
-
-  const config: AppConfig = {
-    addr: configFile.addr,
-    siteName: configFile.siteName,
-    captchaSiteKey: configFile.captchaSiteKey,
-    emailContact: configFile.emailContact,
-    facebookURL: configFile.facebookURL,
-    twitterURL: configFile.twitterURL,
-    instagramURL: configFile.instagramURL,
-    discordURL: configFile.discordURL,
-    githubURL: configFile.githubURL,
-    substackURL: configFile.substackURL,
-    disableImagePosts: configFile.disableImagePosts,
-    disableForumCreation: configFile.disableForumCreation,
-    forumCreationReqPoints: configFile.forumCreationReqPoints,
-    defaultFeedSort: configFile.defaultFeedSort,
-    maxImagesPerPost: configFile.maxImagesPerPost,
+    build: {
+      emptyOutDir: false,
+    },
+    define,
   };
-
-  const define: { [key: string]: string } = {};
-  for (const key in config) {
-    if (Object.keys(config).includes(key)) {
-      define[`import.meta.env.VITE_${key.toUpperCase()}`] = JSON.stringify(
-        config[key as keyof typeof config]
-      );
-    }
-  }
-
-  return { define, config };
-}
+});

@@ -1,11 +1,13 @@
 import PropTypes from 'prop-types';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { onKeyEnter } from '../../helper';
-import { ButtonClose, ButtonSearch } from '../Button';
-import Modal from '../Modal';
+import { ButtonSearch } from '../Button';
+import { useHistory, useLocation } from 'react-router-dom';
 
 const Search = ({ autoFocus = false }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const history = useHistory();
+  const location = useLocation();
 
   const inputRef = useRef(null);
   useEffect(() => {
@@ -22,18 +24,27 @@ const Search = ({ autoFocus = false }) => {
     };
   }, []);
 
-  const [searchModalOpen, setSearchModalOpen] = useState(false);
-  const getGoogleURL = (query) => {
-    const q = encodeURIComponent(`${query} site:${window.location.hostname}`);
-    return `https://www.google.com/search?q=${q}`;
-  };
-  // Fallback on Google search until search is implemented.
+  useEffect(() => {
+    const q = new URLSearchParams(location.search).get('q') || '';
+    setSearchQuery(q);
+  }, [location.search]);
+
   const handleSearch = () => {
-    const win = window.open(getGoogleURL(searchQuery), '_blank');
-    if (!win || win.closed || typeof win.closed === 'undefined') {
-      // poppup was blocked
-      setSearchModalOpen(true);
-    }
+    // const q = searchQuery.trim();
+    // const path = location.pathname;
+    // const query = new URLSearchParams(location.search);
+    // query.set('q', q);
+    //
+    // if (!q) {
+    //   query.delete('q');
+    // }
+    //
+    // history.push(`${path}?${query.toString()}`);
+
+
+    const q = searchQuery.trim();
+    const path = location.pathname;
+    history.push(`${path}?q=${q}`);
   };
   const linkRef = useCallback((node) => {
     if (node !== null) setTimeout(() => node.focus(), 10);
@@ -41,30 +52,6 @@ const Search = ({ autoFocus = false }) => {
 
   return (
     <>
-      <Modal open={searchModalOpen} onClose={() => setSearchModalOpen(false)}>
-        <div className="modal-card">
-          <div className="modal-card-head">
-            <div className="modal-card-title">Search</div>
-            <ButtonClose onClick={() => setSearchModalOpen(false)} />
-          </div>
-          <div className="modal-card-content">
-            <p style={{ marginBottom: 'var(--gap)' }}>
-              {`Search is yet to be implemented, but you can click the button below to search on
-              Google. It'll show only results from this website.`}
-            </p>
-            <a
-              className="button button-main"
-              href={getGoogleURL(searchQuery)}
-              target="_blank"
-              rel="noreferrer"
-              ref={linkRef}
-              onClick={() => setSearchModalOpen(false)}
-            >
-              Search on Google for now
-            </a>
-          </div>
-        </div>
-      </Modal>
       <div className="input-search">
         <input
           autoFocus={autoFocus}

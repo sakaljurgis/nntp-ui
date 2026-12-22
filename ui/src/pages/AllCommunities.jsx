@@ -29,6 +29,7 @@ import { SVGClose, SVGSearch } from '../SVGs';
 import LoginForm from '../views/LoginForm';
 import JoinButton from './Community/JoinButton';
 import { isInfiniteScrollingDisabled } from './Settings/devicePrefs';
+import { getCommunities } from "../api/group";
 
 const prepareText = (isMobile = false) => {
   const x = isMobile ? 'by filling out the form below' : 'by clicking on the button below';
@@ -61,7 +62,8 @@ const AllCommunities = () => {
   };
 
   const fetchCommunities = async (next) => {
-    const res = await mfetchjson(`/api/communities?sort=${sort}`);
+    // const res = await mfetchjson(`/api/communities?sort=${sort}`);
+    const res = await getCommunities(sort);
     const items = res.map((community) => new FeedItem(community, 'community', community.id));
     return {
       items: items,
@@ -98,7 +100,7 @@ const AllCommunities = () => {
 
   const renderSortDropdown = () => {
     const sortOptions = {
-      new: 'Latest',
+      // new: 'Latest',
       size: 'Popular',
       name_asc: 'A-Z',
       name_dsc: 'Z-A',
@@ -123,7 +125,7 @@ const AllCommunities = () => {
       <Sidebar />
       <main>
         <div className="page-comms-header card card-padding">
-          <div className="left">{isSearching ? renderSearchBox() : <h1>All communities</h1>}</div>
+          <div className="left">{isSearching ? renderSearchBox() : <h1>All groups</h1>}</div>
           <div className="right">
             <Button
               className={clsx('comms-search-button', !isSearching && 'is-search-svg')}
@@ -144,19 +146,20 @@ const AllCommunities = () => {
             onFetch={fetchCommunities}
             onRenderItem={handleRenderItem}
             infiniteScrollingDisabled={isInfiniteScrollingDisabled()}
-            noMoreItemsText="Nothing to show"
+            // noMoreItemsText="Nothing to show"
+            noMoreItemsText="End of list"
           />
         </div>
       </main>
-      <aside className="sidebar-right">
-        {!loggedIn && (
-          <div className="card card-sub card-padding">
-            <LoginForm />
-          </div>
-        )}
-        <CommunityCreationCard />
-        <MiniFooter />
-      </aside>
+      {/*<aside className="sidebar-right">*/}
+      {/*  {!loggedIn && (*/}
+      {/*    <div className="card card-sub card-padding">*/}
+      {/*      <LoginForm />*/}
+      {/*    </div>*/}
+      {/*  )}*/}
+      {/*  <CommunityCreationCard />*/}
+      {/*  <MiniFooter />*/}
+      {/*</aside>*/}
     </div>
   );
 };
@@ -320,9 +323,10 @@ const ListItem = React.memo(function ListItem({ community }) {
           >
             {community.name}
           </a>
-          <JoinButton className="comms-list-item-join" community={community} />
+          {/*<JoinButton className="comms-list-item-join" community={community} />*/}
         </div>
-        <div className="comms-list-item-count">{`${community.noMembers} members`}</div>
+        {/*<div className="comms-list-item-count">{`${community.noMembers} members`}</div>*/}
+        <div className="comms-list-item-count">{`${community.noMessages} messages approx`}</div>
         <div className="comms-list-item-about">
           <ShowMoreBox maxHeight="120px">
             <MarkdownBody>{community.about}</MarkdownBody>

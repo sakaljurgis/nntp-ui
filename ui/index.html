@@ -30,15 +30,15 @@
         <meta name="twitter:description" content="" />
         <meta name="twitter:image" content="./src/assets/imgs/banner-og-image.jpg" />
         <script>
-            (() => {
-                if ('onbeforeinstallprompt' in window) {
-                    window.addEventListener('beforeinstallprompt', (e) => {
-                        e.preventDefault();
-                        if (!window.appData) window.appData = {};
-                        window.appData.deferredInstallPrompt = e;
-                    });
-                }
-            })();
+            // (() => {
+            //     if ('onbeforeinstallprompt' in window) {
+            //         window.addEventListener('beforeinstallprompt', (e) => {
+            //             e.preventDefault();
+            //             if (!window.appData) window.appData = {};
+            //             window.appData.deferredInstallPrompt = e;
+            //         });
+            //     }
+            // })();
             (() => {
                 const theme =
                     localStorage.getItem('theme') ??

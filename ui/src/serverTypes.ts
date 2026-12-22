@@ -78,6 +78,7 @@ export interface Community {
     noPostReports: number;
     noCommentReports: number;
   };
+  noMessages?: number;
 }
 
 export interface CommunityRule {

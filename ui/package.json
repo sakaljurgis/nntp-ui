@@ -4,19 +4,18 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "npm run generate-yaml && vite",
-    "dev:prod-proxy": "npm run generate-yaml && VITE_DEV_PROXY=https://discuit.org vite",
+    "dev": "vite",
     "build-sw": "tsc -b && vite build --config sw.vite.config.js",
-    "build": "npm run generate-yaml && tsc -b && vite build && npm run build-sw && npm run copy-sw",
+    "build": "tsc -b && vite build && npm run build-sw && npm run copy-sw",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "format": "prettier . --write",
-    "generate-yaml": "node scripts/generate-yaml.js",
     "copy-sw": "node scripts/copy-sw.js",
     "clean": "rm -rf dist/*"
   },
   "dependencies": {
     "clsx": "^2.1.1",
+    "pocketbase": "^0.25.2",
     "pulltorefreshjs": "^0.1.22",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -49,7 +48,6 @@
     "sass-embedded": "^1.83.4",
     "typescript": "^5.7.3",
     "vite": "^6.0.11",
-    "vite-plugin-compression": "^0.5.1",
-    "yaml": "^2.7.0"
+    "vite-plugin-compression": "^0.5.1"
   }
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useParams } from 'react-router-dom';
@@ -37,6 +37,7 @@ import { SVGExternalLink } from '../../SVGs';
 import CommunityCard from './CommunityCard';
 import PostImage from './PostImage';
 import PostVotesBar from './PostVotesBar';
+import { fetchPost } from "../../api/post";
 
 const Post = () => {
   const { id, commentId, communityName } = useParams(); // id is post.publicId
@@ -79,7 +80,8 @@ const Post = () => {
     const fetchCommunity = !community;
     (async function () {
       try {
-        const res = await mfetch(`/api/posts/${id}?fetchCommunity=${fetchCommunity}`);
+        // const res = await mfetch(`/api/posts/${id}?fetchCommunity=${fetchCommunity}`);
+        const res = await fetchPost(id, fetchCommunity);
         const rpost = await res.json();
         if (res.ok) {
           dispatch(postAdded(rpost));
@@ -381,7 +383,8 @@ const Post = () => {
                 />
               )*/}
               {showImage && post.images.length === 1 && <PostImage post={post} />}
-              {showImage && post.images.length > 1 && (
+              {/*{showImage && post.images.length > 1 && (*/}
+              {post.images.length > 0 && (
                 <PostImageGallery post={post} isMobile={isMobile} keyboardControlsOn />
               )}
               {isEmbed && <Embed url={embedURL} />}
@@ -406,16 +409,16 @@ const Post = () => {
                 </div>
               )}
             </div>
-            <div className="post-card-bottom is-m">
-              <div className="left">
-                <PostVotes post={post} mobile disabled={!canVote} />
-              </div>
-              <div className="right">
-                {votesCount > 0 && (
-                  <div className="post-card-vote-percent">{upvotedPercent}% Upvoted</div>
-                )}
-              </div>
-            </div>
+            {/*<div className="post-card-bottom is-m">*/}
+            {/*  <div className="left">*/}
+            {/*    <PostVotes post={post} mobile disabled={!canVote} />*/}
+            {/*  </div>*/}
+            {/*  <div className="right">*/}
+            {/*    {votesCount > 0 && (*/}
+            {/*      <div className="post-card-vote-percent">{upvotedPercent}% Upvoted</div>*/}
+            {/*    )}*/}
+            {/*  </div>*/}
+            {/*</div>*/}
             <div className={'post-card-bottom' + (!hasImage ? ' has-no-img' : '')}>
               <div className="left">
                 <PostShareButton post={post} />
@@ -560,25 +563,25 @@ const Post = () => {
                   <ReportModal target={post} targetType="post" disabled={isBanned} />
                 )}
               </div>
-              <div className="right">
-                <PostVotesBar up={post.upvotes} down={post.downvotes} />
-              </div>
+              {/*<div className="right">*/}
+              {/*  <PostVotesBar up={post.upvotes} down={post.downvotes} />*/}
+              {/*</div>*/}
             </div>
             <div className="post-comments">
               <div className="post-comments-title">
                 <div className="post-comments-count">
-                  {stringCount(post.noComments, false, 'comment')}
+                  {stringCount(post.noComments, false, 'reply', 'replies')}
                 </div>
               </div>
               {/* <CommentsSortButton /> */}
-              <AddComment
-                isMod={isMod}
-                post={post}
-                onSuccess={handleAddCommentSuccess}
-                main
-                loggedIn={loggedIn}
-                disabled={!canComment}
-              />
+              {/*<AddComment*/}
+              {/*  isMod={isMod}*/}
+              {/*  post={post}*/}
+              {/*  onSuccess={handleAddCommentSuccess}*/}
+              {/*  main*/}
+              {/*  loggedIn={loggedIn}*/}
+              {/*  disabled={!canComment}*/}
+              {/*/>*/}
               {commentsLoading === 'loaded' && post && community ? (
                 <>
                   <CommentSection
@@ -593,7 +596,7 @@ const Post = () => {
                     canComment={canComment}
                   />
                   {post.noComments === 0 && (
-                    <div className="post-comments-none is-no-m">No comments yet.</div>
+                    <div className="post-comments-none is-no-m">No replies yet.</div>
                   )}
                 </>
               ) : (
@@ -605,16 +608,16 @@ const Post = () => {
           </article>
         </div>
       </main>
-      <aside className="right">
-        <div className="post-right-content is-sticky">
-          {communityLoading === 'loaded' && community ? (
-            <CommunityCard community={community} />
-          ) : (
-            <CommunitySkeleton />
-          )}
-          <MiniFooter />
-        </div>
-      </aside>
+      {/*<aside className="right">*/}
+      {/*  <div className="post-right-content is-sticky">*/}
+      {/*    {communityLoading === 'loaded' && community ? (*/}
+      {/*      <CommunityCard community={community} />*/}
+      {/*    ) : (*/}
+      {/*      <CommunitySkeleton />*/}
+      {/*    )}*/}
+      {/*    <MiniFooter />*/}
+      {/*  </div>*/}
+      {/*</aside>*/}
     </div>
   );
 };

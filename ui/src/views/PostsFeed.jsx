@@ -11,19 +11,29 @@ import { useCanonicalTag } from '../hooks';
 import { isInfiniteScrollingDisabled } from '../pages/Settings/devicePrefs';
 import { FeedItem, feedReloaded } from '../slices/feedsSlice';
 import WelcomeBanner from './WelcomeBanner';
+import { fetchPosts } from "../api/posts";
+import { communitiesById } from "../api/group";
 
 const sortOptions = [
-  { text: 'Hot', id: 'hot' },
-  { text: 'Activity', id: 'activity' },
-  { text: 'New', id: 'latest' },
-  { text: 'Top Day', id: 'day' },
-  { text: 'Top Week', id: 'week' },
-  { text: 'Top Month', id: 'month' },
-  { text: 'Top Year', id: 'year' },
-  { text: 'Top All', id: 'all' },
+  { text: 'New threads', id: 'threads' },
+  { text: 'New replies', id: 'replies' },
+  // { text: 'Hot', id: 'hot' },
+  // { text: 'Activity', id: 'activity' },
+  // { text: 'New', id: 'latest' },
+  // { text: 'Top Day', id: 'day' },
+  // { text: 'Top Week', id: 'week' },
+  // { text: 'Top Month', id: 'month' },
+  // { text: 'Top Year', id: 'year' },
+  // { text: 'Top All', id: 'all' },
 ];
 const sortDefault = import.meta.env.VITE_DEFAULTFEEDSORT;
 const baseURL = '/api/posts';
+const maxSearchNameLength = 40;
+
+const truncateText = (text, maxLength) => {
+  if (text.length <= maxLength) return text;
+  return `${text.substring(0, maxLength - 3)}...`;
+};
 
 export const homeReloaded = (homeFeed = 'all', rememberFeedSort = false) => {
   const params = new URLSearchParams();
@@ -97,15 +107,23 @@ const PostsFeed = ({ feedType = 'all', communityId = null }) => {
   // const sort = params.get('sort') || sortDefault;
   const [sort, setSort] = useFeedSort(user && user.rememberFeedSort);
 
+  const query = new URLSearchParams(location.search);
+  const q = query.get('q');
+
   // The ordering of the urlparams here is important because the items are
   // stored by the url as the key.
   const urlParams = new URLSearchParams();
   urlParams.set('sort', sort);
+  if (q) urlParams.set('q', q);
   if (loggedIn && feedType === 'subscriptions') {
     urlParams.set('feed', 'home');
   }
   if (communityId !== null) urlParams.set('communityId', communityId);
   const feedId = `${baseURL}?${urlParams.toString()}`; // api endpoint.
+
+  useEffect(() => {
+    dispatch(feedReloaded(feedId));
+  }, [dispatch, q]);
 
   // Only called on button clicks (not history API changes)
   const handleSortChange = (value) => {
@@ -125,6 +143,7 @@ const PostsFeed = ({ feedType = 'all', communityId = null }) => {
         compact={compact}
         feedItemKey={item.key}
         canHideFromFeed
+        hideVoting={true}
       />
     );
   };
@@ -139,12 +158,17 @@ const PostsFeed = ({ feedType = 'all', communityId = null }) => {
   useCanonicalTag(canonicalURL(), [location]);
 
   let name = 'Posts';
+  // todo - do react way
+  name = communitiesById.get(communityId)?.name || name;
   if (!communityId) {
     if (feedType === 'all') {
       name = 'Home';
     } else if (feedType === 'subscriptions') {
       name = 'Subscriptions';
     }
+  }
+  if (q) {
+    name = `Search for "${truncateText(q, maxSearchNameLength)}"`;
   }
 
   const handleFetch = async (next) => {
@@ -153,7 +177,8 @@ const PostsFeed = ({ feedType = 'all', communityId = null }) => {
       params.set('next', next);
     }
     const url = `${baseURL}?${params.toString()}`;
-    const res = await mfetchjson(url);
+    // const res = await mfetchjson(url);
+    const res = await fetchPosts(params);
     const feedItems = (res.posts ?? []).map((post) => new FeedItem(post, 'post', post.publicId));
     return {
       items: feedItems,
@@ -170,7 +195,8 @@ const PostsFeed = ({ feedType = 'all', communityId = null }) => {
         compact={compact}
         onFetch={handleFetch}
         onRenderItem={handleRenderItem}
-        banner={!loggedIn ? <WelcomeBanner className="is-m is-in-feed" /> : null}
+        // banner={!loggedIn ? <WelcomeBanner className="is-m is-in-feed" /> : null}
+        banner={null}
         infiniteScrollingDisabled={isInfiniteScrollingDisabled()}
       />
     </div>

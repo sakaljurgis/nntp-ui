@@ -3,12 +3,7 @@
 # Exit on error
 set -e
 
-# Build the backend
-go build
-
-# Build the React app
-cd ui
+# Build the React app to ui/dist
+cd "$(dirname "$0")/ui"
 npm ci
 npm run build
-cd ..
-

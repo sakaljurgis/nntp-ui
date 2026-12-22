@@ -11,8 +11,8 @@ const ServerImage = ({ onLoad, image, sizes, style = {}, ...props }) => {
       srcset += (i > 0 ? ', ' : '') + `${copy.url} ${copy.width}w`;
     }
   }
-  srcset += (srcset !== '' ? ', ' : '') + `${src} ${image.width}w`;
-  if (!sizes) sizes = '(max-width: 768px) 358px, 647px';
+  // srcset += (srcset !== '' ? ', ' : '') + `${src} ${image.width}w`;
+  // if (!sizes) sizes = '(max-width: 768px) 358px, 647px';
 
   return (
     <Image
