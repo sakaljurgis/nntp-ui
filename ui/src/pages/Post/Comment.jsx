@@ -5,23 +5,16 @@ import { useDispatch } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import Dropdown from '../../components/Dropdown';
 import MarkdownBody from '../../components/MarkdownBody';
-import ModalConfirm from '../../components/Modal/ModalConfirm';
 import ShowMoreBox from '../../components/ShowMoreBox';
 import TimeAgo from '../../components/TimeAgo';
 import UserProPic, { GhostUserProPic, UserLink } from '../../components/UserProPic';
 import { LinkOrDiv } from '../../components/Utils';
-import { mfetchjson, stringCount, userGroupSingular } from '../../helper';
+import { mfetchjson, stringCount } from '../../helper';
 import { useVoting } from '../../hooks';
-import { newCommentAdded, replyCommentsAdded } from '../../slices/commentsSlice';
+import { replyCommentsAdded } from '../../slices/commentsSlice';
 import { countChildrenReplies } from '../../slices/commentsTree';
-import {
-  loginPromptToggled,
-  saveToListModalOpened,
-  snackAlert,
-  snackAlertError,
-} from '../../slices/mainSlice';
+import { loginPromptToggled, saveToListModalOpened, snackAlertError } from '../../slices/mainSlice';
 import { userHasSupporterBadge } from '../User';
-import AddComment from './AddComment';
 import CommentShareButton, { CommentShareDropdownItems } from './CommentShareButton';
 import PostImageGallery from '../../components/PostImageGallery.jsx';
 import Modal from '../../components/Modal';
@@ -31,7 +24,6 @@ import MessageBody from '../../components/MessageBody';
 import { fetchFullText } from '../../api/post-mapper';
 
 const Diagnostics = false; // import.meta.env.MODE !== 'production';
-const MaxCommentDepth = 15;
 
 const Comment = ({
   post,
@@ -42,7 +34,6 @@ const Comment = ({
   node,
   isMobile = false,
   canVote,
-  canComment,
 }) => {
   const dispatch = useDispatch();
 
@@ -67,24 +58,6 @@ const Comment = ({
 
   const commentShareURL = `/${community.name}/post/${postId}/${comment.id}`;
 
-  const deleted = comment.deletedAt !== null;
-
-  // If purged if true, then the deleted comment's content (body, author, etc)
-  // is not available (in which case the comment was deleted by its author). If
-  // purged is false and deleted is true, then the comment was deleted by either
-  // an admin or a mod of the community *and* the person viewing the comment
-  // right now, the logged in user, has the privilege to view this comment.
-  const purged = deleted && comment.contentStripped;
-
-  const [selection, setSelection] = useState('');
-  const [isReplying, _setIsReplying] = useState(false);
-
-  const openReplyBox = () => _setIsReplying(true);
-  const closeReplyBox = () => {
-    _setIsReplying(false);
-    setSelection('');
-  };
-
   const [showRawOpen, setShowRawOpen] = useState(false);
   const [fullText, setFullText] = useState(null);
   const handleOnShowRaw = async () => {
@@ -97,59 +70,6 @@ const Comment = ({
     }
   };
 
-  const handleOnReply = () => {
-    if (!loggedIn) {
-      dispatch(loginPromptToggled());
-      return;
-    }
-    const sel = document.getSelection();
-    if (sel) {
-      const text = sel.toString();
-      if (text) setSelection(text);
-    }
-    openReplyBox();
-  };
-  const handleAddCommentSuccess = (newComment) => {
-    closeReplyBox();
-    if (!newComment.author) {
-      newComment.author = user;
-    }
-    dispatch(newCommentAdded(postId, newComment));
-  };
-
-  const [isEditing, setIsEditing] = useState(false);
-  const handleOnEdit = () => setIsEditing(true);
-  const handleEditCommentSuccess = (newComment) => {
-    setIsEditing(false);
-    setComment(newComment);
-  };
-
-  const [deleteAs, setDeleteAs] = useState('normal');
-  const [confirmDeleteOpen, _setConfirmDeleteOpen] = useState(false);
-  const setConfirmDeleteOpen = (newConfirm, deleteAs = 'normal') => {
-    if (newConfirm === false) {
-      setDeleteAs('normal');
-    } else {
-      setDeleteAs(deleteAs);
-    }
-    _setConfirmDeleteOpen(newConfirm);
-  };
-  const handleOnDelete = async () => {
-    try {
-      const rcomm = await mfetchjson(
-        `/api/posts/${comment.postId}/comments/${comment.id}?deleteAs=${deleteAs}`,
-        {
-          method: 'DELETE',
-        }
-      );
-      _setComment(rcomm);
-    } catch (error) {
-      dispatch(snackAlertError(error));
-    } finally {
-      setConfirmDeleteOpen(false);
-    }
-  };
-
   const { upvotes, downvotes, vote, doVote } = useVoting(
     comment.userVoted ? (comment.userVotedUp ? true : false) : null,
     comment.upvotes,
@@ -158,10 +78,6 @@ const Comment = ({
   const handleVote = (up = true) => {
     if (!loggedIn) {
       dispatch(loginPromptToggled());
-      return;
-    }
-    if (deleted) {
-      dispatch(snackAlert("Can't vote on a deleted comment!", 'novotedeleted'));
       return;
     }
     doVote(
@@ -257,7 +173,7 @@ const Comment = ({
     const commentAuthorId = comment.userDeleted ? comment.userGhostId : comment.userId;
     return postAuthorId === commentAuthorId;
   })();
-  const isUsernameHidden = purged || mutedUserHidden || comment.userDeleted;
+  const isUsernameHidden = mutedUserHidden || comment.userDeleted;
   let username = comment.username;
   if (isUsernameHidden) {
     if (comment.isAuthorMuted) {
@@ -381,13 +297,10 @@ const Comment = ({
     downCls.background = 'rgba(var(--base-brand), 0.2)';
   }
 
-  let deletedText = '';
-  if (deleted) deletedText = `Deleted by ${userGroupSingular(comment.deletedAs, true)}`;
   const disabled = !(canVote && !comment.deletedAt);
   const noRepliesRenderedDirect = children ? children.length : 0;
   const noChildrenReplies = countChildrenReplies(node);
   const noMoreComments = comment.noReplies - noChildrenReplies;
-  const showEditDelete = loggedIn && !deleted && user.id === comment.userId;
   // const commentShareURL = `/${community.name}/post/${postId}?focus=${comment.id}#${comment.id}`;
 
   const showEditedSign = comment.editedAt
@@ -414,14 +327,6 @@ const Comment = ({
       id={comment.id}
       ref={div}
     >
-      <ModalConfirm
-        title="Delete comment?"
-        open={confirmDeleteOpen}
-        onClose={() => setConfirmDeleteOpen(false)}
-        onConfirm={handleOnDelete}
-      >
-        Are you sure you want to delete the comment?
-      </ModalConfirm>
       <Modal open={showRawOpen} onClose={() => setShowRawOpen(false)}>
         <div className="modal-card is-center" style={{ width: '100%', maxWidth: 'revert-layer' }}>
           <div className="modal-card-head">
@@ -463,49 +368,27 @@ const Comment = ({
             onClick={() => handleCollapse(true)}
           ></div>
         </div>
-        {isEditing && (
-          <AddComment
-            post={post}
-            postId={comment.postId}
-            id={comment.id}
-            onSuccess={handleEditCommentSuccess}
-            onCancel={() => setIsEditing(false)}
-            commentBody={comment.body}
-            editing
-          />
-        )}
-        {!isEditing && (
-          <div
-            className={
-              'post-comment-text' +
-              (focused || highlighted ? ' is-focused' : '') +
-              (deleted && !purged ? ' is-red' : '')
-            }
-            onClick={handleCommentTextClick}
-            style={{
-              opacity: mutedUserHidden ? 0.8 : 1,
-              cursor: mutedUserHidden ? 'pointer' : 'auto',
-            }}
-          >
-            {!purged && (
-              <div>
-                {comment.images.length > 0 && (
-                  <PostImageGallery post={comment} isMobile={isMobile} />
-                )}
-                <Attachments attachments={comment.attachments} />
+        <div
+          className={'post-comment-text' + (focused || highlighted ? ' is-focused' : '')}
+          onClick={handleCommentTextClick}
+          style={{
+            opacity: mutedUserHidden ? 0.8 : 1,
+            cursor: mutedUserHidden ? 'pointer' : 'auto',
+          }}
+        >
+          <div>
+            {comment.images.length > 0 && <PostImageGallery post={comment} isMobile={isMobile} />}
+            <Attachments attachments={comment.attachments} />
 
-                <ShowMoreBox showButton maxHeight="500px">
-                  {mutedUserHidden ? (
-                    <MarkdownBody>{mutedText}</MarkdownBody>
-                  ) : (
-                    <MessageBody message={comment} />
-                  )}
-                </ShowMoreBox>
-              </div>
-            )}
-            {deleted && <div className="post-comment-text-sign">{deletedText}</div>}
+            <ShowMoreBox showButton maxHeight="500px">
+              {mutedUserHidden ? (
+                <MarkdownBody>{mutedText}</MarkdownBody>
+              ) : (
+                <MessageBody message={comment} />
+              )}
+            </ShowMoreBox>
           </div>
-        )}
+        </div>
         {Diagnostics && (
           <div className="post-comment-diagnostics">
             <div>{`ID: ${comment.id}`}</div>
@@ -548,31 +431,11 @@ const Comment = ({
           {/*  </svg>*/}
           {/*</button>*/}
           {/*<div className="post-comment-points is-grayed">{kRound(downvotes)}</div>*/}
-          {/*{!deleted && (*/}
-          {/*  <button*/}
-          {/*    className="button-text"*/}
-          {/*    onClick={handleOnReply}*/}
-          {/*    title={comment.depth === MaxCommentDepth ? 'Thread too deep.' : ''}*/}
-          {/*    disabled={!canComment || comment.depth === MaxCommentDepth}*/}
-          {/*  >*/}
-          {/*    Reply*/}
-          {/*  </button>*/}
-          {/*)}*/}
-          {!deleted && isMobile && (
+          {isMobile && (
             <>
               <Dropdown target={<button className="button-text">More</button>}>
                 <div className="dropdown-list">
                   <CommentShareDropdownItems url={commentShareURL} />
-                  {showEditDelete && (
-                    <>
-                      <div className="dropdown-item" onClick={handleOnEdit}>
-                        Edit
-                      </div>
-                      <div className="dropdown-item" onClick={() => setConfirmDeleteOpen(true)}>
-                        Delete
-                      </div>
-                    </>
-                  )}
                   {loggedIn && (
                     <div className="dropdown-item" onClick={handleSave}>
                       Save to list
@@ -582,19 +445,9 @@ const Comment = ({
               </Dropdown>
             </>
           )}
-          {!deleted && !isMobile && (
+          {!isMobile && (
             <>
               <CommentShareButton url={commentShareURL} prefix="Share via " />
-              {showEditDelete && (
-                <>
-                  <button className="button-text" onClick={handleOnEdit}>
-                    Edit
-                  </button>
-                  <button className="button-text" onClick={() => setConfirmDeleteOpen(true)}>
-                    Delete
-                  </button>
-                </>
-              )}
               {loggedIn && (
                 <button className="button-text" onClick={handleSave}>
                   Save
@@ -606,15 +459,6 @@ const Comment = ({
             Show raw message
           </button>
         </div>
-        {loggedIn && isReplying && canComment && (
-          <AddComment
-            post={post}
-            parentCommentId={comment.id}
-            onSuccess={handleAddCommentSuccess}
-            onCancel={closeReplyBox}
-            textSelection={selection}
-          />
-        )}
         {children &&
           children.map((n, i) => (
             <Comment
@@ -627,7 +471,6 @@ const Comment = ({
               node={n}
               isMobile={isMobile}
               canVote={canVote}
-              canComment={canComment}
             />
           ))}
         {noMoreComments > 0 && (
@@ -654,7 +497,6 @@ Comment.propTypes = {
   isMobile: PropTypes.bool,
   isRoot: PropTypes.bool,
   canVote: PropTypes.bool.isRequired,
-  canComment: PropTypes.bool.isRequired,
 };
 
 export default Comment;

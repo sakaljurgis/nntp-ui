@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useLocation, useParams } from 'react-router-dom';
-import Link from '../../components/Link';
 import PageLoading from '../../components/PageLoading';
 import Sidebar from '../../components/Sidebar';
 import { APIError, copyToClipboard } from '../../helper';
@@ -91,16 +90,6 @@ const Community = () => {
     return <PageLoading />;
   }
 
-  const renderActionButtons = () => {
-    return (
-      <>
-        <Link to={`/new?community=${community.name}`} className={'button button-main'}>
-          Create post
-        </Link>
-      </>
-    );
-  };
-
   return (
     <div className="page-content page-community wrap page-grid">
       <Helmet>
@@ -108,7 +97,6 @@ const Community = () => {
       </Helmet>
       <Sidebar />
       <main className="comm-content">
-        {loggedIn && <div className="comm-action-buttons-m">{renderActionButtons()}</div>}
         <div className="comm-posts">
           <PostsFeed communityId={community.id} />
         </div>

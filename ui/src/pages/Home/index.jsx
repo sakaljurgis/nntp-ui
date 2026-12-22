@@ -3,16 +3,13 @@ import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import { ButtonClose } from '../../components/Button';
-import Link from '../../components/Link';
 import Modal from '../../components/Modal';
 import Sidebar from '../../components/Sidebar';
-import { createCommunityModalOpened } from '../../slices/mainSlice';
 import PostsFeed from '../../views/PostsFeed';
 
 const Home = () => {
   const user = useSelector((state) => state.main.user);
   const loggedIn = user !== null;
-  const canCreateForum = loggedIn && !import.meta.env.VITE_DISABLEFORUMCREATION;
 
   const location = useLocation();
   const feedType = (() => {
@@ -71,21 +68,6 @@ const Home = () => {
         {/*    </div>*/}
         {/*  </div>*/}
         {/*)}*/}
-        {loggedIn && (
-          <Link className="button button-main home-btn-new-post is-m" to="/new">
-            Create post
-          </Link>
-        )}
-        {canCreateForum && (
-          <>
-            <Link
-              onClick={() => dispatch(createCommunityModalOpened())}
-              className={'button button-main home-btn-new-post is-m'}
-            >
-              Create community
-            </Link>
-          </>
-        )}
         <PostsFeed feedType={feedType} />
       </main>
       {/*

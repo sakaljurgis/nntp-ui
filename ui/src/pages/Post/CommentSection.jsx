@@ -14,7 +14,6 @@ const CommentSection = ({
   focusId,
   isMobile,
   canVote,
-  canComment,
 }) => {
   const dispatch = useDispatch();
 
@@ -113,7 +112,6 @@ const CommentSection = ({
           node={n}
           isMobile={isMobile}
           canVote={canVote}
-          canComment={canComment}
         />
       );
     }
@@ -154,7 +152,6 @@ CommentSection.propTypes = {
   focusId: PropTypes.string,
   isMobile: PropTypes.bool.isRequired,
   canVote: PropTypes.bool.isRequired,
-  canComment: PropTypes.bool.isRequired,
 };
 
 export default CommentSection;

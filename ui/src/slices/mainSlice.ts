@@ -51,7 +51,6 @@ export interface MainState {
   noUsers: number;
   loginModalOpen: boolean;
   signupModalOpen: boolean;
-  createCommunityModalOpen: boolean;
   mutes: Mutes;
   lists: {
     loading: boolean;
@@ -99,7 +98,6 @@ const initialState: MainState = {
   noUsers: 0,
   loginModalOpen: false,
   signupModalOpen: false,
-  createCommunityModalOpen: false,
   mutes: {
     userMutes: [],
     communityMutes: [],
@@ -316,12 +314,6 @@ export default function mainReducer(
       return {
         ...state,
         loginModalOpen: action.payload as boolean,
-      };
-    }
-    case 'main/createCommunityModalOpened': {
-      return {
-        ...state,
-        createCommunityModalOpen: action.payload as boolean,
       };
     }
     case 'main/appInstallButtonUpdate': {
@@ -589,10 +581,6 @@ export const signupModalOpened = (open = true) => {
 
 export const loginModalOpened = (open = true) => {
   return { type: 'main/loginModalOpened', payload: open };
-};
-
-export const createCommunityModalOpened = (open = true) => {
-  return { type: 'main/createCommunityModalOpened', payload: open };
 };
 
 export const showAppInstallButton = (show: boolean, deferredPrompt: unknown) => {

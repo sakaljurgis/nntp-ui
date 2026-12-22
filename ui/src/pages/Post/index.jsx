@@ -4,12 +4,11 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useParams } from 'react-router-dom';
 import PostVotes from '../../components/PostCard/PostVotes';
 import Sidebar from '../../components/Sidebar';
-import { mfetchjson, omitWWWFromHostname, stringCount, userGroupSingular } from '../../helper';
+import { omitWWWFromHostname, stringCount } from '../../helper';
 import { useIsMobile } from '../../hooks';
 import { saveToListModalOpened, snackAlertError } from '../../slices/mainSlice';
 import PageNotLoaded from '../PageNotLoaded';
 import CommentSection from './CommentSection';
-import PostDeleteModal, { PostContentDeleteModal } from './PostDeleteModal';
 import PostShareButton from './PostShareButton';
 // import CommentsSortButton from './CommentsSortButton';
 import { useLocation } from 'react-router-dom';
@@ -19,7 +18,7 @@ import PostCardHeadingDetails from '../../components/PostCard/PostCardHeadingDet
 import PostImageGallery from '../../components/PostImageGallery';
 import Spinner from '../../components/Spinner';
 import { ExternalLink, LinkOrDiv } from '../../components/Utils';
-import { commentsAdded, newCommentAdded } from '../../slices/commentsSlice';
+import { commentsAdded } from '../../slices/commentsSlice';
 import { communityAdded } from '../../slices/communitiesSlice';
 import { postAdded } from '../../slices/postsSlice';
 import { SVGExternalLink } from '../../SVGs';
@@ -105,46 +104,6 @@ const Post = () => {
     }
   }, [location, community, post]);
 
-  const handleAddCommentSuccess = (comment) => {
-    dispatch(newCommentAdded(post.publicId, comment));
-  };
-
-  const [deleteAs, setDeleteAs] = useState('normal');
-  const [deleteModalOpen, _setDeleteModalOpen] = useState(false);
-  const [canDeletePostContent, setCanDeletePostContent] = useState(false);
-  const setDeleteModalOpen = (open, deleteAs = 'normal') => {
-    setCanDeletePostContent(Boolean(deleteAs === 'normal'));
-    if (open) {
-      setDeleteAs(deleteAs);
-    } else {
-      setDeleteAs('normal');
-    }
-    _setDeleteModalOpen(open);
-  };
-  const handleDelete = async (deleteContent = false) => {
-    try {
-      await mfetchjson(
-        `/api/posts/${post.publicId}?deleteAs=${deleteAs}&deleteContent=${deleteContent}`,
-        { method: 'DELETE' }
-      );
-      setDeleteModalOpen(false);
-      window.location.reload();
-    } catch (error) {
-      dispatch(snackAlertError(error));
-    }
-  };
-
-  const [deleteContentModalOpen, _setDeleteContentModalOpen] = useState(false);
-  const setDeleteContentModalOpen = (open, deleteAs = 'normal') => {
-    if (open) {
-      setDeleteAs(deleteAs);
-    } else {
-      setDeleteAs('normal');
-    }
-    _setDeleteContentModalOpen(open);
-  };
-  const handleContentDelete = () => handleDelete(true);
-
   const isMobile = useIsMobile();
   const loggedIn = user !== null;
 
@@ -153,39 +112,17 @@ const Post = () => {
   }
 
   const hasImage = false;
-  const postOwner = user && user.id === post.userId;
   const votesCount = post.upvotes + post.downvotes;
   const upvotedPercent = votesCount > 0 ? Math.ceil((post.upvotes / votesCount) * 100) : 0;
-  const showLink = !post.deletedContent && post.type === 'link';
+  const showLink = post.type === 'link';
 
   const disableEmbeds = user && user.embedsOff;
   const { isEmbed: _isEmbed, render: Embed, url: embedURL } = getEmbedComponent(post.link);
   const isEmbed = !disableEmbeds && _isEmbed;
 
-  const showImage = !post.deletedContent && post.type === 'image' && post.image;
+  const showImage = post.type === 'image' && post.image;
 
   const canVote = true;
-  const canComment = true;
-
-  const getDeletedBannerText = (post) => {
-    if (post.deletedContent) {
-      if (post.deletedAs === post.deletedContentAs) {
-        return `This post and its ${
-          post.type === 'image' ? 'image(s)' : post.type
-        } have been removed by ${userGroupSingular(post.deletedAs, true)}.`;
-      } else {
-        return `This post has been removed by ${userGroupSingular(post.deletedAs, true)} and its ${
-          post.type
-        } has been removed
-        by ${userGroupSingular(post.deletedContentAs, true)}.`;
-      }
-    }
-    return `This post has been removed by ${userGroupSingular(post.deletedAs, true)}.`;
-  };
-
-  const deletePostContentButtonText = `Delete ${
-    post.type === 'image' ? (post.images.length > 1 ? 'images' : 'image') : post.type
-  }`;
 
   return (
     <div className="page-content page-post wrap">
@@ -197,19 +134,6 @@ const Post = () => {
       <main className="left">
         <div className="post post-card">
           <PostVotes post={post} sticky disabled={!canVote} />
-          <PostDeleteModal
-            postType={post.type}
-            open={deleteModalOpen}
-            onClose={() => setDeleteModalOpen(false)}
-            onDelete={handleDelete}
-            canDeleteContent={canDeletePostContent}
-          />
-          <PostContentDeleteModal
-            post={post}
-            open={deleteContentModalOpen}
-            onClose={() => setDeleteContentModalOpen(false)}
-            onDelete={handleContentDelete}
-          />
           <article className="card post-card-card">
             <div className="post-card-heading">
               <PostCardHeadingDetails
@@ -269,18 +193,6 @@ const Post = () => {
               )}
               <Attachments attachments={post.attachments} />
               {isEmbed && <Embed url={embedURL} />}
-              {post.deleted && (
-                <div className="post-card-banners">
-                  {post.deleted && (
-                    <div
-                      className="post-card-banner is-deleted"
-                      style={{ color: 'var(--color-red)' }}
-                    >
-                      {getDeletedBannerText(post)}
-                    </div>
-                  )}
-                </div>
-              )}
             </div>
             {/*<div className="post-card-bottom is-m">*/}
             {/*  <div className="left">*/}
@@ -303,26 +215,6 @@ const Post = () => {
                     Save
                   </button>
                 )}
-                {postOwner && (
-                  <button
-                    className="button-text"
-                    onClick={() =>
-                      history.push(`/new?edit=${post.publicId}`, { fromPostPage: true })
-                    }
-                  >
-                    Edit
-                  </button>
-                )}
-                {postOwner && !post.deleted && (
-                  <button className="button-red" onClick={() => setDeleteModalOpen(true)}>
-                    Delete
-                  </button>
-                )}
-                {postOwner && post.deleted && !post.deletedContent && post.type !== 'text' && (
-                  <button className="button-red" onClick={() => setDeleteContentModalOpen(true)}>
-                    {deletePostContentButtonText}
-                  </button>
-                )}
               </div>
               {/*<div className="right">*/}
               {/*  <PostVotesBar up={post.upvotes} down={post.downvotes} />*/}
@@ -335,14 +227,6 @@ const Post = () => {
                 </div>
               </div>
               {/* <CommentsSortButton /> */}
-              {/*<AddComment*/}
-              {/*  isMod={isMod}*/}
-              {/*  post={post}*/}
-              {/*  onSuccess={handleAddCommentSuccess}*/}
-              {/*  main*/}
-              {/*  loggedIn={loggedIn}*/}
-              {/*  disabled={!canComment}*/}
-              {/*/>*/}
               {commentsLoading === 'loaded' && post && community ? (
                 <>
                   <CommentSection
@@ -352,7 +236,6 @@ const Post = () => {
                     focusId={commentId}
                     isMobile={isMobile}
                     canVote={canVote}
-                    canComment={canComment}
                   />
                   {post.noComments === 0 && (
                     <div className="post-comments-none is-no-m">No replies yet.</div>

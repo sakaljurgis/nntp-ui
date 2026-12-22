@@ -93,12 +93,12 @@ const PostCard = ({
   const [isDomainHovering, setIsDomainHovering] = useState(false);
 
   const isMobile = useIsMobile();
-  const showLink = !post.deletedContent && post.type === 'link';
+  const showLink = post.type === 'link';
 
   const { isEmbed: _isEmbed, render: Embed, url: embedURL } = getEmbedComponent(post.link);
   const isEmbed = !disableEmbeds && _isEmbed;
 
-  const showImage = !compact && !post.deletedContent && post.type === 'image' && post.image;
+  const showImage = !compact && post.type === 'image' && post.image;
   const imageLoadingStyle = index < 3 ? 'eager' : 'lazy';
 
   const renderThumbnail = () => {

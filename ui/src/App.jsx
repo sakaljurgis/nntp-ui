@@ -6,7 +6,6 @@ import { Redirect, Route, Switch, useHistory, useLocation } from 'react-router-d
 import AppUpdate from './AppUpdate';
 import { ButtonClose } from './components/Button';
 import Chat from './components/Chat';
-import CreateCommunity from './components/CreateCommunity';
 import LoginPrompt from './components/LoginPrompt';
 import Modal from './components/Modal';
 import Navbar from './components/Navbar';
@@ -28,7 +27,6 @@ import { List, Lists } from './pages/Lists';
 import Login from './pages/Login';
 import MarkdownGuide from './pages/MarkdownGuide';
 import ModeratorGuidelines from './pages/ModeratorGuidelines';
-import NewPost from './pages/NewPost';
 import NotFound from './pages/NotFound';
 import Offline from './pages/Offline';
 import Post from './pages/Post';
@@ -39,7 +37,6 @@ import Terms from './pages/Terms';
 import User from './pages/User';
 import PushNotifications from './PushNotifications';
 import {
-  createCommunityModalOpened,
   initialFieldsSet,
   loginModalOpened,
   markNotificationAsSeen,
@@ -49,7 +46,7 @@ import {
   userLoggedIn,
 } from './slices/mainSlice';
 import LoginForm from './views/LoginForm';
-import { fetchInitial } from "./api/initial";
+import { fetchInitial } from './api/initial';
 
 // Value taken from _mixins.scss file.
 const tabletBreakpoint = 1170;
@@ -180,8 +177,6 @@ const App = () => {
   const loginModalOpen = useSelector((state) => state.main.loginModalOpen);
   const signupModalOpen = useSelector((state) => state.main.signupModalOpen);
 
-  const createCommunityOpen = useSelector((state) => state.main.createCommunityModalOpen);
-
   // Offline page is only rendered if the user goes to a new page while the
   // internet connectivity is lost.
   const [showOfflinePage, setShowOfflinePage] = useState(!window.navigator.onLine);
@@ -262,10 +257,6 @@ const App = () => {
           <LoginForm isModal />
         </div>
       </Modal>
-      <CreateCommunity
-        open={createCommunityOpen}
-        onClose={() => dispatch(createCommunityModalOpened(false))}
-      />
     </>
   );
 };
@@ -286,9 +277,6 @@ const AppSwitch = () => {
           <div className="page-content page-notifications wrap">
             <NotificationsView />
           </div>
-        </ProtectedRoute>
-        <ProtectedRoute path="/new">
-          <NewPost />
         </ProtectedRoute>
         <ProtectedRoute path="/settings">
           <Settings />

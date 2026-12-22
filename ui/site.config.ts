@@ -13,8 +13,4 @@ export const siteConfig = {
   discordURL: '',
   githubURL: '',
   substackURL: '',
-  disableImagePosts: false,
-  disableForumCreation: true,
-  forumCreationReqPoints: 10,
-  maxImagesPerPost: 10,
 };
