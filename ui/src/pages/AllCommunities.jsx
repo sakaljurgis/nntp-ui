@@ -18,9 +18,6 @@ import { getCommunities } from '../api/group';
 const AllCommunities = () => {
   const dispatch = useDispatch();
 
-  const user = useSelector((state) => state.main.user);
-  const loggedIn = user !== null;
-
   const searchQuery = useSelector((state) => state.main.allCommunitiesSearchQuery);
   const [isSearching, setIsSearching] = useState(searchQuery !== '');
   const setSearchQuery = (query) => {
@@ -37,8 +34,7 @@ const AllCommunities = () => {
     dispatch(allCommunitiesSortChanged(sort));
   };
 
-  const fetchCommunities = async (next) => {
-    // const res = await mfetchjson(`/api/communities?sort=${sort}`);
+  const fetchCommunities = async () => {
     const res = await getCommunities(sort);
     const items = res.map((community) => new FeedItem(community, 'community', community.id));
     return {
@@ -47,7 +43,7 @@ const AllCommunities = () => {
     };
   };
 
-  const handleRenderItem = (item, index) => {
+  const handleRenderItem = (item) => {
     if (
       searchQuery !== '' &&
       !item.item.name.toLowerCase().includes(searchQuery.trim().toLowerCase())

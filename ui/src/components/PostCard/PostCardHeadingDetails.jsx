@@ -1,53 +1,11 @@
 import PropTypes from 'prop-types';
-import { useDispatch, useSelector } from 'react-redux';
-import { useIsMobile, useMuteCommunity, useMuteUser } from '../../hooks';
-import { ButtonMore } from '../Button';
-import Dropdown from '../Dropdown';
+import { useIsMobile } from '../../hooks';
 import TimeAgo from '../TimeAgo';
 import { UserLink } from '../UserProPic';
 import CommunityLink from './CommunityLink';
 
-const PostCardHeadingDetails = ({
-  post,
-  showEdited = false,
-  showAuthorProPic = false,
-  compact = false,
-  onHidePost,
-}) => {
-  // Show if post was edited less than 5 mins ago.
-  const showEditedSign =
-    showEdited &&
-    (post.editedAt ? new Date(post.editedAt) - new Date(post.createdAt) > 5 * 60000 : false);
-
-  const viewer = useSelector((state) => state.main.user);
-  const loggedIn = viewer !== null;
-
+const PostCardHeadingDetails = ({ post, showAuthorProPic = false, compact = false }) => {
   const isMobile = useIsMobile();
-
-  const dispatch = useDispatch();
-  //
-  // const isAuthorMuted = useSelector(selectIsUserMuted(post.userId));
-  // const isCommunityMuted = useSelector(selectIsCommunityMuted(post.communityId));
-  //
-  // const handleMuteCommunity = () => {
-  //   const f = isCommunityMuted ? unmuteCommunity : muteCommunity;
-  //   dispatch(f(post.communityId, post.communityName));
-  // };
-  // const handleMuteUser = () => {
-  //   const f = isAuthorMuted ? unmuteUser : muteUser;
-  //   dispatch(f(post.userId, post.username));
-  // };
-  const { toggleMute: handleMuteUser, displayText: muteUserText } = useMuteUser({
-    userId: post.userId,
-    username: post.username,
-  });
-
-  const { toggleMute: handleMuteCommunity, displayText: muteCommunityText } = useMuteCommunity({
-    communityId: post.communityId,
-    communityName: post.communityName,
-  });
-
-  const isUsernameGhost = post.userDeleted;
 
   return (
     <div className="post-card-heading-details">
@@ -55,57 +13,18 @@ const PostCardHeadingDetails = ({
         <CommunityLink name={post.communityName} proPic={post.communityProPic} />
         <div className="post-card-heading-by">
           <span>{compact ? null : 'Posted by '}</span>
-          <UserLink
-            username={isUsernameGhost ? 'Ghost' : post.username}
-            proPic={post.author ? post.author.proPic : null}
-            showProPic={showAuthorProPic}
-            proPicGhost={post.userDeleted}
-            noAtSign={true}
-          />
+          <UserLink username={post.username} showProPic={showAuthorProPic} noAtSign={true} />
         </div>
         <TimeAgo className="post-card-heading-ago" time={post.createdAt} short={isMobile} />
-        {showEditedSign && (
-          <TimeAgo
-            className="post-card-heading-ago"
-            time={post.editedAt}
-            prefix="Edited "
-            suffix=""
-            short
-          />
-        )}
       </div>
-      <div className="right">
-        {loggedIn && (
-          <Dropdown target={<ButtonMore />} aligned="right">
-            <div className="dropdown-list">
-              <button className="button-clear dropdown-item" onClick={handleMuteCommunity}>
-                {muteCommunityText}
-              </button>
-              {!post.userDeleted && (
-                <button className="button-clear dropdown-item" onClick={handleMuteUser}>
-                  {muteUserText}
-                </button>
-              )}
-              {onHidePost && (
-                <button className="button-clear dropdown-item" onClick={onHidePost}>
-                  Hide
-                </button>
-              )}
-            </div>
-          </Dropdown>
-        )}
-      </div>
-      {/*<div className="right">172k views</div>*/}
     </div>
   );
 };
 
 PostCardHeadingDetails.propTypes = {
   post: PropTypes.object.isRequired,
-  showEdited: PropTypes.bool,
   showAuthorProPic: PropTypes.bool,
   compact: PropTypes.bool,
-  onHidePost: PropTypes.func,
 };
 
 export default PostCardHeadingDetails;

@@ -46,21 +46,13 @@
 }
 
 .post {
-    margin-bottom: var(--card-margin);
     display: grid;
-    grid-template-columns: max-content 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    padding-left: var(--post-card-margin-left);
     margin-bottom: calc(2 * var(--gap));
-    @include mixins.tablet() {
-        .post-votes {
-            display: block;
-        }
-    }
     @include mixins.mobile() {
-        grid-template-columns: 1fr;
+        padding-left: 0;
         margin-bottom: 0;
-        .post-votes {
-            display: none;
-        }
     }
     .post-card-card {
         cursor: auto;

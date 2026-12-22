@@ -83,25 +83,9 @@ export function mapGroupToCommunity(group: Group): Community {
 
   const community: Community = {
     id: communityId,
-    userId: '',
     name: communityName,
-    nsfw: false,
     about: null,
-    noMembers: 0,
     proPic: null,
-    bannerImage: null,
-    postingRestricted: false,
-    createdAt: '',
-    userJoined: null,
-    userMod: null,
-    isMuted: false,
-    mods: [],
-    rules: [],
-    ReportsDetails: {
-      noReports: 0,
-      noPostReports: 0,
-      noCommentReports: 0,
-    },
     noMessages: group.last - group.first,
   }
 

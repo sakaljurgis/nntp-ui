@@ -408,7 +408,7 @@ const T = {
     await sleep(300);
     const m = lists();
     await p.ev(`document.querySelector('.navbar-logo').click()`);
-    await sleep(1200);
+    for (let i = 0; i < 50 && lists() === m; i++) await sleep(100);
     ok('place: logo loads new posts', lists() > m, `${lists() - m}`);
     const k = lists();
     await p.ev(`document.querySelector('.sidebar-left a[href="/autos"]').click()`);
@@ -605,9 +605,71 @@ const T = {
     );
     return p;
   },
+  async reload() {
+    const p = await page('/');
+    await p.until(loaded);
+    const first = `document.querySelector('.feed a.post-card-title-main')?.getAttribute('href')`;
+    const before = await p.ev(first);
+    await p.ev(`(() => {
+      const original = window.fetch;
+      window.fetch = async (...args) => {
+        if (/[?&]page=2(&|$)/.test(String(args[0]?.url ?? args[0]))) {
+          window.slow = true;
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+        }
+        return original(...args);
+      };
+    })()`);
+    for (let i = 0; i < 30 && !(await p.ev('window.slow')); i++) {
+      await p.ev('scrollBy(0,900)');
+      await sleep(100);
+    }
+    const slow = await p.ev('window.slow');
+    await p.ev(`document.querySelector('.navbar-logo').click()`);
+    await sleep(3500);
+    ok(
+      'reload: starts over while the next page is loading',
+      slow && (await p.ev(first)) === before
+    );
+    return p;
+  },
+  async removed() {
+    const used = [];
+    for (const path of [
+      '/login',
+      '/new',
+      '/admin',
+      '/settings',
+      '/notifications',
+      '/autos/modtools',
+      '/@user',
+      '/@user/lists',
+    ]) {
+      const q = await page(path);
+      ok(`removed: ${path}`, await q.until(`document.querySelector('.page-notfound')`));
+      used.push(...q.reqs);
+      await q.close();
+    }
+    const p = await page('/autos/post/2h3n4vaw4ay06w5');
+    await p.until(`document.querySelectorAll('.post-comment').length > 20`, 20000);
+    await sleep(500);
+    used.push(...p.reqs);
+    const old = used.filter(
+      (u) => u.startsWith(B + '/api/') && !/^\/api\/(collections|files)\//.test(new URL(u).pathname)
+    );
+    ok('removed: no calls to the old API', old.length === 0, old.join(' '));
+    return p;
+  },
   async thread() {
     const p = await page('/autos/post/2h3n4vaw4ay06w5');
     const n = `document.querySelectorAll('.post-comment').length`;
+    await p.until(`document.querySelector('.post .post-card-card')`);
+    ok(
+      'thread: fits the page',
+      await p.ev(
+        `Math.abs(document.querySelector('.post .post-card-card').offsetWidth - 860) < 30 && document.documentElement.scrollWidth <= innerWidth`
+      )
+    );
     await p.until(`${n}>20`, 20000);
     await sleep(1500);
     const a = await p.ev(n);

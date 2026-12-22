@@ -4,10 +4,9 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useLocation, useParams } from 'react-router-dom';
 import PageLoading from '../../components/PageLoading';
 import Sidebar from '../../components/Sidebar';
-import { APIError, copyToClipboard } from '../../helper';
-import { useIsMobile, useMuteCommunity } from '../../hooks';
+import { APIError } from '../../helper';
 import { communityAdded, selectCommunity } from '../../slices/communitiesSlice';
-import { snackAlert, snackAlertError } from '../../slices/mainSlice';
+import { snackAlertError } from '../../slices/mainSlice';
 import PostsFeed from '../../views/PostsFeed';
 import NotFound from '../NotFound';
 import { fetchCommunity } from '../../api/group';
@@ -27,7 +26,6 @@ const Community = () => {
     setError(null);
     (async () => {
       try {
-        // const res = await mfetch(`/api/communities/${name}?byName=true`);
         const res = await fetchCommunity(name);
         if (!res.ok) {
           if (res.status === 404) {
@@ -50,38 +48,6 @@ const Community = () => {
       }
     })();
   }, [name, loading, location]);
-
-  const user = useSelector((state) => state.main.user);
-  const loggedIn = user !== null;
-
-  const isMobile = useIsMobile();
-  const renderCommunityShareButton = () => {
-    const useNavigatorShare = isMobile && Boolean(window.navigator.share);
-    const handleClick = async () => {
-      const url = `${window.location.origin}/${community.name}`;
-      if (useNavigatorShare) {
-        await navigator.share({
-          title: community.name,
-          url,
-        });
-      } else {
-        let text = 'Failed to copy link to clipboard.';
-        if (copyToClipboard(url)) {
-          text = 'Link copied to clipboard.';
-        }
-        dispatch(snackAlert(text, 'pl_copied'));
-      }
-    };
-    return (
-      <button className="button-clear dropdown-item" onClick={handleClick}>
-        {useNavigatorShare ? 'Share' : 'Copy URL'}
-      </button>
-    );
-  };
-
-  const { toggleMute: toggleCommunityMute, displayText: muteDisplayText } = useMuteCommunity(
-    community ? { communityId: community.id, communityName: community.name } : {}
-  );
 
   if (loading) {
     if (error === 'notfound') {

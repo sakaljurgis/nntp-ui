@@ -1,41 +1,18 @@
-import PropTypes from 'prop-types';
 import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import Link from '../../components/Link';
-import { kRound, mfetch, onKeyEnter, stringCount } from '../../helper';
-import { mobileBreakpointWidth, useTheme, useWindowWidth } from '../../hooks';
-import { snackAlert, snackAlertError, toggleSidebarOpen } from '../../slices/mainSlice';
+import { useTheme } from '../../hooks';
+import { toggleSidebarOpen } from '../../slices/mainSlice';
 import { homeReloaded } from '../../views/PostsFeed';
 import { ButtonHamburger } from '../Button';
-import Dropdown from '../Dropdown';
 import Search from './Search';
 
-const Navbar = ({ offline = false }) => {
+const Navbar = () => {
   const dispatch = useDispatch();
 
-  const user = useSelector((state) => state.main.user);
-  const loggedIn = user !== null;
-
-  const homeFeed = loggedIn ? user.homeFeed : 'all';
-
-  const handleLogout = async () => {
-    try {
-      const res = await mfetch('/api/_login?action=logout', {
-        method: 'POST',
-      });
-      if (!res.ok) {
-        snackAlert('Failed to logout. Something went wrong.');
-        return;
-      }
-      window.location.reload();
-    } catch (error) {
-      dispatch(snackAlertError(error));
-    }
-  };
-
   const handleLogoClick = () => {
-    dispatch(homeReloaded(homeFeed, user && user.rememberFeedSort));
+    dispatch(homeReloaded());
     setTimeout(() => window.scrollTo(0, 0), 10);
   };
 
@@ -70,17 +47,10 @@ const Navbar = ({ offline = false }) => {
     }
   }, []);
 
-  const { theme, setTheme } = useTheme();
-  const handleDarkModeChange = (e) => {
-    const checked = e.target.checked;
-    setTheme(checked ? 'dark' : 'light');
-  };
+  useTheme();
 
   const groups = useSelector((state) => state.main.sidebarCommunities);
   const isGroupPage = groups.some(({ name }) => location.pathname === `/${name}`);
-
-  const windowWidth = useWindowWidth();
-  const isMobile = windowWidth <= mobileBreakpointWidth;
 
   return (
     <header className={'navbar' + (blur ? ' is-blured' : '')} ref={navbarRef}>
@@ -105,79 +75,10 @@ const Navbar = ({ offline = false }) => {
               Elements
             </Link>
           )}
-          {/*{!loggedIn && (*/}
-          {/*  <>*/}
-          {/*    <button*/}
-          {/*      className="button-text"*/}
-          {/*      onClick={() => dispatch(loginModalOpened())}*/}
-          {/*      disabled={offline}*/}
-          {/*    >*/}
-          {/*      Login*/}
-          {/*    </button>*/}
-          {/*    <button*/}
-          {/*      className="button-main"*/}
-          {/*      onClick={() => dispatch(signupModalOpened())}*/}
-          {/*      disabled={offline}*/}
-          {/*    >*/}
-          {/*      Create account*/}
-          {/*    </button>*/}
-          {/*  </>*/}
-          {/*)}*/}
-          {/*<ButtonSearch />*/}
-          {loggedIn && (
-            <Dropdown
-              className="navbar-profile"
-              target={
-                <div className="navbar-profile-target">
-                  <span className="navbar-points">{`${kRound(user.points)} ${stringCount(
-                    user.points,
-                    true
-                  )}`}</span>
-                  <span className="navbar-name">
-                    @
-                    {windowWidth < 400 || (isMobile && user.username.length > 10)
-                      ? 'me'
-                      : user.username}
-                  </span>
-                </div>
-              }
-              aligned="right"
-            >
-              <div className="dropdown-list">
-                {/*<div className="dropdown-item">Darkmode</div>*/}
-                <div className="dropdown-item is-non-reactive">
-                  <div className="checkbox">
-                    <input
-                      id={'ch-nav-dark'}
-                      className="switch"
-                      type="checkbox"
-                      checked={theme === 'dark'}
-                      onChange={handleDarkModeChange}
-                    />
-                    <label htmlFor={'ch-nav-dark'}>Dark mode</label>
-                  </div>
-                </div>
-                <div className="dropdown-list-sep"></div>
-                <div
-                  role="button"
-                  tabIndex="0"
-                  className="dropdown-item"
-                  onClick={handleLogout}
-                  onKeyUp={(e) => onKeyEnter(e, handleLogout)}
-                >
-                  Logout
-                </div>
-              </div>
-            </Dropdown>
-          )}
         </div>
       </div>
     </header>
   );
-};
-
-Navbar.propTypes = {
-  offline: PropTypes.bool,
 };
 
 export default Navbar;

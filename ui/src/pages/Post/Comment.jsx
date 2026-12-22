@@ -1,60 +1,25 @@
-/* eslint-disable react/display-name */
 import PropTypes from 'prop-types';
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { useLocation } from 'react-router-dom';
+import { fetchFullText } from '../../api/post-mapper';
+import Attachments from '../../components/Attachments';
+import { ButtonClose } from '../../components/Button';
 import Dropdown from '../../components/Dropdown';
-import MarkdownBody from '../../components/MarkdownBody';
+import MessageBody from '../../components/MessageBody';
+import Modal from '../../components/Modal';
+import PostImageGallery from '../../components/PostImageGallery';
 import ShowMoreBox from '../../components/ShowMoreBox';
 import TimeAgo from '../../components/TimeAgo';
-import UserProPic, { GhostUserProPic, UserLink } from '../../components/UserProPic';
-import { mfetchjson, stringCount } from '../../helper';
-import { useVoting } from '../../hooks';
-import { replyCommentsAdded } from '../../slices/commentsSlice';
-import { countChildrenReplies } from '../../slices/commentsTree';
-import { loginPromptToggled, snackAlertError } from '../../slices/mainSlice';
+import UserProPic, { UserLink } from '../../components/UserProPic';
+import { stringCount } from '../../helper';
+import { snackAlertError } from '../../slices/mainSlice';
 import CommentShareButton, { CommentShareDropdownItems } from './CommentShareButton';
-import PostImageGallery from '../../components/PostImageGallery.jsx';
-import Modal from '../../components/Modal';
-import { ButtonClose } from '../../components/Button';
-import Attachments from '../../components/Attachments';
-import MessageBody from '../../components/MessageBody';
-import { fetchFullText } from '../../api/post-mapper';
 
-const Diagnostics = false; // import.meta.env.MODE !== 'production';
-
-const Comment = ({
-  post,
-  user = null,
-  community,
-  zIndex,
-  focusId,
-  node,
-  isMobile = false,
-  canVote,
-}) => {
+const Comment = ({ post, community, zIndex, focusId, node, isMobile = false }) => {
   const dispatch = useDispatch();
 
-  const postId = post.publicId;
-  const loggedIn = user !== null;
-
-  const { noRepliesRendered, children } = node;
-  const [comment, _setComment] = useState(node.comment);
-  const setComment = (comment) => {
-    // Beware: In place data mutation.
-    node.comment = {
-      ...node.comment,
-      ...comment,
-    };
-    _setComment((c) => {
-      return {
-        ...c,
-        ...comment,
-      };
-    });
-  };
-
-  const commentShareURL = `/${community.name}/post/${postId}/${comment.id}`;
+  const { comment, children } = node;
+  const shareURL = `/${community.name}/post/${post.publicId}/${comment.id}`;
 
   const [showRawOpen, setShowRawOpen] = useState(false);
   const [fullText, setFullText] = useState(null);
@@ -68,35 +33,6 @@ const Comment = ({
     }
   };
 
-  const { upvotes, downvotes, vote, doVote } = useVoting(
-    comment.userVoted ? (comment.userVotedUp ? true : false) : null,
-    comment.upvotes,
-    comment.downvotes
-  );
-  const handleVote = (up = true) => {
-    if (!loggedIn) {
-      dispatch(loginPromptToggled());
-      return;
-    }
-    doVote(
-      up,
-      async () =>
-        mfetchjson('/api/_commentVote', {
-          method: 'POST',
-          body: JSON.stringify({
-            commentId: comment.id,
-            up,
-          }),
-        }),
-      (rComment) => {
-        setComment(rComment);
-      },
-      (error) => {
-        dispatch(snackAlertError(error));
-      }
-    );
-  };
-
   const [collapsed, setCollapsed] = useState(node.collapsed || false);
   const collapsedRef = useRef(null);
   useEffect(() => {
@@ -106,33 +42,15 @@ const Comment = ({
       if (y < navBarHeight) {
         window.scrollTo({
           left: window.scrollX,
-          top: y - navBarHeight + window.pageYOffset,
+          top: y - navBarHeight + window.scrollY,
         });
       }
     }
   }, [collapsed]);
   const handleCollapse = (collapsed) => {
+    // Kept in the tree, so that it's the same after leaving the page.
     node.collapsed = collapsed;
     setCollapsed(collapsed);
-  };
-  useEffect(() => {
-    if (comment.isAuthorMuted) {
-      setCollapsed(true);
-    }
-  }, []);
-
-  const [isRepliesLoading, setIsRepliesLoading] = useState(false);
-  const handleLoadReplies = async () => {
-    if (isRepliesLoading) return;
-    try {
-      setIsRepliesLoading(true);
-      const newComments = await mfetchjson(`/api/posts/${postId}/comments?parentId=${comment.id}`);
-      dispatch(replyCommentsAdded(postId, newComments));
-    } catch (error) {
-      dispatch(snackAlertError(error));
-    } finally {
-      setIsRepliesLoading(false);
-    }
   };
 
   const div = useRef();
@@ -145,169 +63,58 @@ const Comment = ({
     }
   }, [focused, focusId]);
 
-  const location = useLocation();
-  const params = new URLSearchParams(location.search);
+  const authorProPic = (
+    <div className="post-comment-propic">
+      <UserProPic username={comment.username} />
+    </div>
+  );
+  const authorName = (
+    <UserLink
+      className="post-comment-username"
+      username={comment.username}
+      showProPic={isMobile}
+      noAtSign
+    />
+  );
+  const originalPoster = post.userId === comment.userId && (
+    <div className="post-comment-head-item post-comment-is-op" title="Original poster">
+      OP
+    </div>
+  );
 
-  const highlighted = (() => {
-    const ts = new Date(comment.createdAt).getTime() / 1000,
-      from = parseInt(params.get('highlightFrom')),
-      to = parseInt(params.get('highlightTo'));
-    if (isNaN(to)) {
-      return ts >= from;
-    }
-    return ts >= from && ts <= to;
-  })();
-
-  const [mutedUserHidden, setMutedUserHidden] = useState(comment.isAuthorMuted);
-  const mutedText = "You've muted this user. Click here to see this comment.";
-  const handleCommentTextClick = () => {
-    if (mutedUserHidden) {
-      setMutedUserHidden(false);
-    }
-  };
-
-  const isOP = (() => {
-    const postAuthorId = post.userDeleted ? post.userGhostId : post.userId;
-    const commentAuthorId = comment.userDeleted ? comment.userGhostId : comment.userId;
-    return postAuthorId === commentAuthorId;
-  })();
-  const isUsernameHidden = mutedUserHidden || comment.userDeleted;
-  let username = comment.username;
-  if (isUsernameHidden) {
-    if (comment.isAuthorMuted) {
-      username = 'Muted';
-    } else if (comment.userDeleted) {
-      username = 'Ghost';
-    } else {
-      username = 'Hidden';
-    }
-  }
-
-  if (Diagnostics) console.log('Comment rendering.');
-
-  const showAuthorProPic = user ? !user.hideUserProfilePictures : true;
-  const proPicRef = useRef(null);
-  const renderAuthorProPic = () => {
-    if (!showAuthorProPic) {
-      return <div className={'post-comment-collapse-minus' + (collapsed ? ' is-plus' : '')}></div>;
-    }
-    if (!comment.userDeleted && comment.author) {
-      const { author } = comment;
-      return (
-        <div className="post-comment-propic" ref={proPicRef}>
-          <UserProPic username={author.username} proPic={author.proPic} />
-        </div>
-      );
-    }
-    return (
-      <div className="post-comment-propic" ref={proPicRef}>
-        <GhostUserProPic />
-      </div>
-    );
-  };
-  const renderAuthorUsername = () => {
-    // On mobile, render the profile picture. On desktop, render only the
-    // username.
-    return (
-      <UserLink
-        className={
-          'post-comment-username' +
-          (isUsernameHidden ? ' is-hidden' : '') +
-          (comment.userDeleted && !isUsernameHidden ? ' is-red' : '')
-        }
-        username={username}
-        proPic={comment.author ? comment.author.proPic : null}
-        proPicGhost={isUsernameHidden}
-        showProPic={isMobile && showAuthorProPic}
-        noAtSign={true}
-      />
-    );
-  };
-
-  const topDivClassname = 'post-comment' + (showAuthorProPic ? ' has-propics' : '');
   if (collapsed) {
     return (
       <div
         ref={collapsedRef}
-        className={topDivClassname + ' is-collapsed'}
+        className="post-comment has-propics is-collapsed"
         onClick={() => handleCollapse(false)}
       >
         <div className="post-comment-left">
-          <div className="post-comment-collapse">{renderAuthorProPic()}</div>
+          <div className="post-comment-collapse">{authorProPic}</div>
         </div>
         <div className="post-comment-body">
           <div className="post-comment-body-head">
-            {renderAuthorUsername()}
-            {isOP && (
-              <div className="post-comment-head-item post-comment-is-op" title="Original poster">
-                OP
-              </div>
-            )}
+            {authorName}
+            {originalPoster}
             <TimeAgo
               className="post-comment-head-item is-no-m"
               time={comment.createdAt}
               short={isMobile}
             />
-            {/*<div className="post-comment-head-item">{`${kRound(points)} ${stringCount(
-              points,
-              true,
-              'point'
-            )}`}</div>*/}
             <div className="post-comment-head-item">
               {stringCount(comment.noReplies, false, 'reply', 'replies')}
             </div>
-            {/*{!deleted && comment.userGroup !== 'normal' && (
-              <div className="post-comment-head-item post-comment-user-group">
-                {`${toTitleCase(userGroupSingular(comment.userGroup))}`}
-              </div>
-            )*/}
-            <div
-              className="post-comment-head-item post-comment-collapse-minus is-plus"
-              onClick={() => handleCollapse(false)}
-            ></div>
+            <div className="post-comment-head-item post-comment-collapse-minus is-plus"></div>
           </div>
         </div>
       </div>
     );
   }
 
-  const upCls = {};
-  const downCls = {};
-  if (vote === true) {
-    upCls.color = 'var(--color-voted)';
-    upCls.background = 'rgba(var(--base-brand), 0.2)';
-  } else if (vote === false) {
-    downCls.color = 'var(--color-voted-down)';
-    downCls.background = 'rgba(var(--base-brand), 0.2)';
-  }
-
-  const disabled = !(canVote && !comment.deletedAt);
-  const noRepliesRenderedDirect = children ? children.length : 0;
-  const noChildrenReplies = countChildrenReplies(node);
-  const noMoreComments = comment.noReplies - noChildrenReplies;
-  // const commentShareURL = `/${community.name}/post/${postId}?focus=${comment.id}#${comment.id}`;
-
-  const showEditedSign = comment.editedAt
-    ? new Date(comment.editedAt) - new Date(comment.createdAt) > 5 * 60000
-    : false; // show if comment was edited less than 5 mins ago
-
-  const style = {
-    zIndex,
-  };
-
-  const handleLineClick = (e) => {
-    if (proPicRef.current) {
-      if (proPicRef.current.contains(e.target)) {
-        return;
-      }
-    }
-    handleCollapse(true);
-  };
-
   return (
     <div
-      className={topDivClassname + ` is-depth-${comment.depth}`}
-      style={style}
+      className={`post-comment has-propics is-depth-${comment.depth}`}
+      style={{ zIndex }}
       id={comment.id}
       ref={div}
     >
@@ -323,139 +130,55 @@ const Comment = ({
         </div>
       </Modal>
       <div className="post-comment-left">
-        <div className="post-comment-collapse" onClick={handleLineClick}>
-          {/*<div className="post-comment-collapse-minus"></div>*/}
-          {renderAuthorProPic()}
+        <div className="post-comment-collapse" onClick={() => handleCollapse(true)}>
+          {authorProPic}
           <div className="post-comment-line"></div>
         </div>
       </div>
       <div className="post-comment-body">
         <div className="post-comment-body-head">
-          {renderAuthorUsername()}
-          {isOP && (
-            <div className="post-comment-head-item post-comment-is-op" title="Original poster">
-              OP
-            </div>
-          )}
+          {authorName}
+          {originalPoster}
           <TimeAgo className="post-comment-head-item" time={comment.createdAt} short={isMobile} />
-          {showEditedSign && (
-            <TimeAgo
-              className="post-comment-head-item"
-              time={comment.editedAt}
-              prefix="Edited "
-              suffix=""
-              short
-            />
-          )}
           <div
             className="post-comment-head-item post-comment-collapse-minus"
             onClick={() => handleCollapse(true)}
           ></div>
         </div>
-        <div
-          className={'post-comment-text' + (focused || highlighted ? ' is-focused' : '')}
-          onClick={handleCommentTextClick}
-          style={{
-            opacity: mutedUserHidden ? 0.8 : 1,
-            cursor: mutedUserHidden ? 'pointer' : 'auto',
-          }}
-        >
+        <div className={'post-comment-text' + (focused ? ' is-focused' : '')}>
           <div>
-            {comment.images.length > 0 && <PostImageGallery post={comment} isMobile={isMobile} />}
+            {comment.images.length > 0 && <PostImageGallery post={comment} />}
             <Attachments attachments={comment.attachments} />
-
             <ShowMoreBox showButton maxHeight="500px">
-              {mutedUserHidden ? (
-                <MarkdownBody>{mutedText}</MarkdownBody>
-              ) : (
-                <MessageBody message={comment} />
-              )}
+              <MessageBody message={comment} />
             </ShowMoreBox>
           </div>
         </div>
-        {Diagnostics && (
-          <div className="post-comment-diagnostics">
-            <div>{`ID: ${comment.id}`}</div>
-            <div>{`NoReplies: ${comment.noReplies}`}</div>
-            <div>{`NoRendered: ${noRepliesRendered}`}</div>
-            <div>{`NoRepliesDirect: ${comment.noRepliesDirect}`}</div>
-            <div>{`NoRenderedDirect: ${noRepliesRenderedDirect}`}</div>
-          </div>
-        )}
         <div className="post-comment-buttons" style={{ position: 'relative', zIndex: 2000000 }}>
-          {/*<button*/}
-          {/*  className="button-text post-comment-buttons-vote is-up"*/}
-          {/*  style={upCls}*/}
-          {/*  disabled={disabled}*/}
-          {/*  onClick={() => handleVote(true)}*/}
-          {/*>*/}
-          {/*  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">*/}
-          {/*    <path*/}
-          {/*      d="m19.707 9.293-7-7a1 1 0 0 0-1.414 0l-7 7A1 1 0 0 0 5 11h3v10a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V11h3a1 1 0 0 0 .707-1.707z"*/}
-          {/*      fill="currentColor"*/}
-          {/*      data-name="Up"*/}
-          {/*    />*/}
-          {/*  </svg>*/}
-          {/*</button>*/}
-          {/*<div className={'post-comment-points' + (deleted ? ' is-grayed' : '')}>*/}
-          {/*  {kRound(upvotes)}*/}
-          {/*</div>*/}
-          {/*<button*/}
-          {/*  className="button-text post-comment-buttons-vote is-down"*/}
-          {/*  style={downCls}*/}
-          {/*  disabled={disabled}*/}
-          {/*  onClick={() => handleVote(false)}*/}
-          {/*>*/}
-          {/*  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">*/}
-          {/*    <path*/}
-          {/*      d="m19.707 9.293-7-7a1 1 0 0 0-1.414 0l-7 7A1 1 0 0 0 5 11h3v10a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V11h3a1 1 0 0 0 .707-1.707z"*/}
-          {/*      fill="currentColor"*/}
-          {/*      data-name="Up"*/}
-          {/*    />*/}
-          {/*  </svg>*/}
-          {/*</button>*/}
-          {/*<div className="post-comment-points is-grayed">{kRound(downvotes)}</div>*/}
-          {isMobile && (
-            <>
-              <Dropdown target={<button className="button-text">More</button>}>
-                <div className="dropdown-list">
-                  <CommentShareDropdownItems url={commentShareURL} />
-                </div>
-              </Dropdown>
-            </>
+          {isMobile ? (
+            <Dropdown target={<button className="button-text">More</button>}>
+              <div className="dropdown-list">
+                <CommentShareDropdownItems url={shareURL} />
+              </div>
+            </Dropdown>
+          ) : (
+            <CommentShareButton url={shareURL} />
           )}
-          {!isMobile && (
-            <>
-              <CommentShareButton url={commentShareURL} prefix="Share via " />
-            </>
-          )}
-          <button className="button-text" onClick={handleOnShowRaw} title={''}>
+          <button className="button-text" onClick={handleOnShowRaw}>
             Show raw message
           </button>
         </div>
-        {children &&
-          children.map((n, i) => (
-            <Comment
-              post={post}
-              user={user}
-              community={community}
-              key={n.comment.id}
-              zIndex={1000000 - i}
-              focusId={focusId}
-              node={n}
-              isMobile={isMobile}
-              canVote={canVote}
-            />
-          ))}
-        {noMoreComments > 0 && (
-          <button
-            className="button-clear button-link post-comment-more"
-            onClick={handleLoadReplies}
-            disabled={isRepliesLoading}
-          >
-            {isRepliesLoading ? 'loading...' : `${noMoreComments} more replies`}
-          </button>
-        )}
+        {children?.map((child, i) => (
+          <Comment
+            post={post}
+            community={community}
+            key={child.comment.id}
+            zIndex={1000000 - i}
+            focusId={focusId}
+            node={child}
+            isMobile={isMobile}
+          />
+        ))}
       </div>
     </div>
   );
@@ -463,14 +186,11 @@ const Comment = ({
 
 Comment.propTypes = {
   post: PropTypes.object.isRequired,
-  user: PropTypes.object,
   zIndex: PropTypes.number.isRequired,
   community: PropTypes.object,
   focusId: PropTypes.string,
   node: PropTypes.object.isRequired,
   isMobile: PropTypes.bool,
-  isRoot: PropTypes.bool,
-  canVote: PropTypes.bool.isRequired,
 };
 
 export default Comment;

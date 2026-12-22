@@ -1,4 +1,4 @@
-import { Image, UserGroup } from '../serverTypes';
+import { Image } from '../serverTypes';
 
 export function stringCount(
   num: number,
@@ -14,19 +14,6 @@ export function stringCount(
     if (num !== 1) s += 's';
   }
   return s;
-}
-
-export function kRound(num: number) {
-  if (num > 990) {
-    if (num > 999000) {
-      return `${Math.round(num / 100000) / 10}m`;
-    }
-    if (num > 99498) {
-      return `${Math.round(num / 1000)}k`;
-    }
-    return `${Math.round(num / 100) / 10}k`;
-  }
-  return num;
 }
 
 export function timeAgo(date: string | Date, suffix = ' ago', justNow = true, short = false) {
@@ -61,10 +48,6 @@ export function timeAgo(date: string | Date, suffix = ' ago', justNow = true, sh
   return `${y}${short ? 'y' : ' year'}${short || y === 1 ? '' : 's'}${suffix}`;
 }
 
-export function isScrollbarVisible() {
-  return document.documentElement.clientHeight < document.body.scrollHeight;
-}
-
 let scrollWidth: number | null = null;
 
 export function getScrollbarWidth(): number {
@@ -92,15 +75,6 @@ export function getScrollbarWidth(): number {
   return scrollbarWidth;
 }
 
-export function randWords(noWords = 5): string {
-  const words = ['apple', 'tree', 'nikola', 'fun', 'gatsby', 'team', 'sensei', 'water', 'air'];
-  let str = '';
-  for (let i = 0; i < noWords; i++) {
-    str += words[Math.floor(Math.random() * (words.length - 1))] + ' ';
-  }
-  return str;
-}
-
 export function onKeyEnter<T = HTMLDivElement>(
   event: React.KeyboardEvent<T>,
   callback: (event: React.KeyboardEvent<T>) => void
@@ -121,129 +95,9 @@ export function onEscapeKey<T = HTMLDivElement>(
   }
 }
 
-// Returns date in the format of '21 February 2021'.
-export function dateString1(date: string | Date): string {
-  const months = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
-  if (!(date instanceof Date)) date = new Date(date);
-  return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
-}
-
-export function validEmail(emailAddress: string): boolean {
-  const r = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return r.test(String(emailAddress).toLocaleLowerCase());
-}
-
-export const usernameLegalLetters = [
-  '0',
-  '1',
-  '2',
-  '3',
-  '4',
-  '5',
-  '6',
-  '7',
-  '8',
-  '9',
-  'a',
-  'b',
-  'c',
-  'd',
-  'e',
-  'f',
-  'g',
-  'h',
-  'i',
-  'j',
-  'k',
-  'l',
-  'm',
-  'n',
-  'o',
-  'p',
-  'q',
-  'r',
-  's',
-  't',
-  'u',
-  'v',
-  'w',
-  'x',
-  'y',
-  'z',
-  'A',
-  'B',
-  'C',
-  'D',
-  'E',
-  'F',
-  'G',
-  'H',
-  'I',
-  'J',
-  'K',
-  'L',
-  'M',
-  'N',
-  'O',
-  'P',
-  'Q',
-  'R',
-  'S',
-  'T',
-  'U',
-  'V',
-  'W',
-  'X',
-  'Y',
-  'Z',
-  '_',
-];
-
 export function publicURL(path: string): string {
   const { host, protocol } = window.location;
   return `${protocol}//${host}${path}`;
-}
-
-export function userGroupSingular(type: UserGroup, long = false): string {
-  switch (type) {
-    case 'mods':
-      return long ? 'moderator' : 'mod';
-    case 'admins':
-      return long ? 'admin' : 'admin';
-    case 'normal':
-      return long ? 'user' : 'user';
-  }
-}
-
-export function capitalizeFirstWord(str: string): string {
-  if (str === '') return '';
-  return str[0].toUpperCase() + str.substring(1);
-}
-
-export function toTitleCase(str: string): string {
-  if (str === '') return '';
-  const words = str.split(' ');
-  let s = '';
-  for (let i = 0; i < words.length; i++) {
-    const word = words[i].trim();
-    if (word === '') continue;
-    s += word[0].toUpperCase() + word.substring(1);
-    if (i < words.length - 1) s += ' ';
-  }
-  return s;
 }
 
 export function adjustTextareaHeight(event: React.FormEvent<HTMLTextAreaElement>, plus = 0) {
@@ -308,35 +162,6 @@ export class APIError extends Error {
   }
 }
 
-function getCsrfCookieToken(): string | undefined {
-  const cookie = document.cookie.split('; ').find((c) => c.startsWith('csrftoken='));
-  if (cookie) {
-    const n = cookie.indexOf('=');
-    return cookie.substring(n + 1);
-  }
-}
-
-function getCsrfToken(): string {
-  return window.localStorage.getItem('csrftoken') || getCsrfCookieToken() || '';
-}
-
-export function mfetch(url: string | URL, options: RequestInit = {}): Promise<Response> {
-  return fetch(url, {
-    ...options,
-    headers: {
-      ...options.headers,
-      'X-Csrf-Token': getCsrfToken(),
-    },
-  });
-}
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function mfetchjson(url: string | URL, options: RequestInit = {}): Promise<any> {
-  const res = await mfetch(url, options);
-  if (!res.ok) throw new APIError(res.status, await res.json());
-  return await res.json();
-}
-
 export function isValidHttpUrl(string: string): boolean {
   let url;
 
@@ -360,18 +185,6 @@ export function omitWWWFromHostname(host: string): string {
 export function isDeviceIos(): boolean {
   const userAgent = window.navigator.userAgent.toLowerCase();
   return /iphone|ipad|ipod/.test(userAgent);
-}
-
-/**
- * Reports whether the device is running as a standalone application (basically,
- * reports whether it's running as a PWA).
- */
-export function isDeviceStandalone(): boolean {
-  // Navigator.standalone only exists in iOS Safari.
-  return (
-    (navigator as Navigator & { standalone: boolean }).standalone ||
-    window.matchMedia('(display-mode: standalone)').matches
-  );
 }
 
 export function selectImageCopyURL(copyName = '', image: Image): string {

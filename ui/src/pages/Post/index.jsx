@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useParams } from 'react-router-dom';
-import PostVotes from '../../components/PostCard/PostVotes';
 import Sidebar from '../../components/Sidebar';
 import { omitWWWFromHostname, stringCount } from '../../helper';
 import { useIsMobile } from '../../hooks';
@@ -35,10 +34,6 @@ const Post = () => {
 
   const location = useLocation();
 
-  const user = useSelector(
-    (state) => state.main.user,
-    () => true
-  ); // select only once
   const post = useSelector((state) => state.posts.items[id]);
   const comments = useSelector((state) => state.comments.items[id]);
   const community = useSelector((state) => {
@@ -58,7 +53,6 @@ const Post = () => {
   const [commentsLoading, setCommentsLoading] = useState(
     shouldCommentsLoad() ? 'loading' : 'loaded'
   );
-  const [communityLoading, setCommunityLoading] = useState(community ? 'loaded' : 'loading');
   useEffect(() => {
     if (post && !shouldCommentsLoad() && community) {
       return;
@@ -66,7 +60,6 @@ const Post = () => {
     const fetchCommunity = !community;
     (async function () {
       try {
-        // const res = await mfetch(`/api/posts/${id}?fetchCommunity=${fetchCommunity}`);
         const res = await fetchPost(id, fetchCommunity);
         const rpost = await res.json();
         if (res.ok) {
@@ -75,7 +68,6 @@ const Post = () => {
           dispatch(commentsAdded(id, rpost.comments, rpost.commentsNext));
           setCommentsLoading('loaded');
           if (fetchCommunity) dispatch(communityAdded(rpost.community));
-          setCommunityLoading('loaded');
         } else {
           setPostLoading(res.status === 404 ? 'notfound' : 'failed');
         }
@@ -103,24 +95,17 @@ const Post = () => {
   }, [location, community, post]);
 
   const isMobile = useIsMobile();
-  const loggedIn = user !== null;
 
   if (postLoading !== 'loaded' || !post) {
     return <PageNotLoaded loading={postLoading} />;
   }
 
   const hasImage = false;
-  const votesCount = post.upvotes + post.downvotes;
-  const upvotedPercent = votesCount > 0 ? Math.ceil((post.upvotes / votesCount) * 100) : 0;
   const showLink = post.type === 'link';
 
-  const disableEmbeds = user && user.embedsOff;
-  const { isEmbed: _isEmbed, render: Embed, url: embedURL } = getEmbedComponent(post.link);
-  const isEmbed = !disableEmbeds && _isEmbed;
+  const { isEmbed, render: Embed, url: embedURL } = getEmbedComponent(post.link);
 
   const showImage = post.type === 'image' && post.image;
-
-  const canVote = true;
 
   return (
     <div className="page-content page-post wrap">
@@ -131,14 +116,9 @@ const Post = () => {
       <Sidebar />
       <main className="left">
         <div className="post post-card">
-          <PostVotes post={post} sticky disabled={!canVote} />
           <article className="card post-card-card">
             <div className="post-card-heading">
-              <PostCardHeadingDetails
-                post={post}
-                showEdited
-                showAuthorProPic={user ? !user.hideUserProfilePictures : true}
-              />
+              <PostCardHeadingDetails post={post} showAuthorProPic />
             </div>
             <div className="post-card-body">
               <header className="post-card-title">
@@ -192,23 +172,10 @@ const Post = () => {
               <Attachments attachments={post.attachments} />
               {isEmbed && <Embed url={embedURL} />}
             </div>
-            {/*<div className="post-card-bottom is-m">*/}
-            {/*  <div className="left">*/}
-            {/*    <PostVotes post={post} mobile disabled={!canVote} />*/}
-            {/*  </div>*/}
-            {/*  <div className="right">*/}
-            {/*    {votesCount > 0 && (*/}
-            {/*      <div className="post-card-vote-percent">{upvotedPercent}% Upvoted</div>*/}
-            {/*    )}*/}
-            {/*  </div>*/}
-            {/*</div>*/}
             <div className={'post-card-bottom' + (!hasImage ? ' has-no-img' : '')}>
               <div className="left">
                 <PostShareButton post={post} />
               </div>
-              {/*<div className="right">*/}
-              {/*  <PostVotesBar up={post.upvotes} down={post.downvotes} />*/}
-              {/*</div>*/}
             </div>
             <div className="post-comments">
               <div className="post-comments-title">
@@ -216,16 +183,13 @@ const Post = () => {
                   {stringCount(post.noComments, false, 'reply', 'replies')}
                 </div>
               </div>
-              {/* <CommentsSortButton /> */}
               {commentsLoading === 'loaded' && post && community ? (
                 <>
                   <CommentSection
                     post={post}
                     community={community}
-                    user={user}
                     focusId={commentId}
                     isMobile={isMobile}
-                    canVote={canVote}
                   />
                   {post.noComments === 0 && (
                     <div className="post-comments-none is-no-m">No replies yet.</div>
@@ -240,39 +204,8 @@ const Post = () => {
           </article>
         </div>
       </main>
-      {/*<aside className="right">*/}
-      {/*  <div className="post-right-content is-sticky">*/}
-      {/*    {communityLoading === 'loaded' && community ? (*/}
-      {/*      <CommunityCard community={community} />*/}
-      {/*    ) : (*/}
-      {/*      <CommunitySkeleton />*/}
-      {/*    )}*/}
-      {/*    <MiniFooter />*/}
-      {/*  </div>*/}
-      {/*</aside>*/}
     </div>
   );
 };
 
 export default Post;
-
-const CommunitySkeleton = () => (
-  <div className="skeleton community-skeleton">
-    <div className="ck-head">
-      <div className="skeleton-circle"></div>
-      <div className="flex-column">
-        <div
-          className="skeleton-bar"
-          style={{ height: '1.8rem', width: '80%', marginBottom: '1rem' }}
-        ></div>
-        <div className="skeleton-bar" style={{ height: '1.5rem', width: '50%' }}></div>
-      </div>
-    </div>
-    <div className="ck-content">
-      <div className="skeleton-bar is-small"></div>
-      <div className="skeleton-bar is-small"></div>
-      <div className="skeleton-bar is-small" style={{ width: '50%' }}></div>
-      <div className="skeleton-bar is-button"></div>
-    </div>
-  </div>
-);

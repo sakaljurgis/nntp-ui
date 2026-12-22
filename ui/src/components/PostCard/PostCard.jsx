@@ -1,14 +1,10 @@
 import PropTypes from 'prop-types';
 import React, { useEffect, useState } from 'react';
-import { useDispatch } from 'react-redux';
 import { useHistory } from 'react-router-dom';
-import { mfetchjson, omitWWWFromHostname, stringCount } from '../../helper';
+import { omitWWWFromHostname, stringCount } from '../../helper';
 import { useIsMobile } from '../../hooks';
-import { snackAlertError } from '../../slices/mainSlice';
-import { postHidden } from '../../slices/postsSlice';
 import { SVGExternalLink } from '../../SVGs';
 import Attachments from '../Attachments';
-import Button from '../Button';
 import Link from '../Link';
 import MarkdownBody from '../MarkdownBody';
 import PostImageGallery from '../PostImageGallery';
@@ -17,18 +13,13 @@ import getEmbedComponent from './embed';
 import Image from './Image';
 import LinkImage from './LinkImage';
 import PostCardHeadingDetails from './PostCardHeadingDetails';
-import PostVotes from './PostVotes';
-import TimeAgo from "../TimeAgo.jsx";
+import TimeAgo from '../TimeAgo.jsx';
 
 const PostCard = ({
   index = 100, // index in feed
   initialPost,
-  hideVoting = false,
   openInTab = false,
   compact = true,
-  disableEmbeds = false,
-  feedItemKey,
-  canHideFromFeed = false,
 }) => {
   const history = useHistory();
 
@@ -67,35 +58,12 @@ const PostCard = ({
     }
   };
 
-  const dispatch = useDispatch();
-  const handleHidePost = async () => {
-    try {
-      await mfetchjson('/api/hidden_posts', {
-        method: 'POST',
-        body: JSON.stringify({ postId: post.id }),
-      });
-      dispatch(postHidden(post.publicId, true, feedItemKey));
-    } catch (error) {
-      dispatch(snackAlertError(error));
-    }
-  };
-
-  const handleUnHidePost = async () => {
-    try {
-      await mfetchjson(`/api/hidden_posts/${post.id}`, { method: 'DELETE' });
-      dispatch(postHidden(post.publicId, false, feedItemKey));
-    } catch (error) {
-      dispatch(snackAlertError(error));
-    }
-  };
-
   const [isDomainHovering, setIsDomainHovering] = useState(false);
 
   const isMobile = useIsMobile();
   const showLink = post.type === 'link';
 
-  const { isEmbed: _isEmbed, render: Embed, url: embedURL } = getEmbedComponent(post.link);
-  const isEmbed = !disableEmbeds && _isEmbed;
+  const { isEmbed, render: Embed, url: embedURL } = getEmbedComponent(post.link);
 
   const showImage = !compact && post.type === 'image' && post.image;
   const imageLoadingStyle = index < 3 ? 'eager' : 'lazy';
@@ -153,35 +121,15 @@ const PostCard = ({
     );
   };
 
-  if (post.hidden) {
-    return (
-      <div className="card post-card-hidden">
-        <div>Hidden post</div> <Button onClick={handleUnHidePost}>Undo</Button>
-      </div>
-    );
-  }
-
   return (
-    <div
-      className={
-        'post-card' +
-        (hideVoting ? ' no-voting' : '') +
-        (compact ? ' is-compact' : '')
-      }
-    >
-      {!hideVoting && <PostVotes post={post} />}
+    <div className={'post-card no-voting' + (compact ? ' is-compact' : '')}>
       <div
         className="card post-card-card"
         onClick={(e) => handlePostCardClick(e, target)}
         onAuxClick={handleAuxClick}
       >
         <div className="post-card-heading">
-          <PostCardHeadingDetails
-            post={post}
-            target={target}
-            compact={compact}
-            onHidePost={canHideFromFeed ? handleHidePost : undefined}
-          />
+          <PostCardHeadingDetails post={post} target={target} compact={compact} />
         </div>
         <div className={'post-card-body' + (isDomainHovering ? ' is-domain-hover' : '')}>
           <div className="post-card-title">
@@ -231,9 +179,7 @@ const PostCard = ({
             />
           )}
           {/*{post.images.length > 1 && (*/}
-          {post.images.length > 0 && (
-            <PostImageGallery post={post} isMobile={isMobile} />
-          )}
+          {post.images.length > 0 && <PostImageGallery post={post} isMobile={isMobile} />}
           {!compact && <Attachments attachments={post.attachments} />}
         </div>
         <div className="post-card-bottom">
@@ -262,13 +208,15 @@ const PostCard = ({
               <span>{stringCount(post.noComments, false, 'reply', 'replies')}</span>
               {post.lastActivityAt && (
                 <span>
-                  Latest<TimeAgo className="post-card-heading-ago" time={post.lastActivityAt} short={isMobile} />
+                  Latest
+                  <TimeAgo
+                    className="post-card-heading-ago"
+                    time={post.lastActivityAt}
+                    short={isMobile}
+                  />
                 </span>
               )}
             </Link>
-          </div>
-          <div className="right">
-            {!hideVoting && <PostVotes post={post} mobile />}
           </div>
         </div>
       </div>
@@ -279,12 +227,8 @@ const PostCard = ({
 PostCard.propTypes = {
   index: PropTypes.number,
   initialPost: PropTypes.object,
-  hideVoting: PropTypes.bool,
   openInTab: PropTypes.bool,
   compact: PropTypes.bool,
-  disableEmbeds: PropTypes.bool,
-  feedItemKey: PropTypes.string,
-  canHideFromFeed: PropTypes.bool,
 };
 
 export default PostCard;

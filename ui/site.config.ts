@@ -5,7 +5,6 @@
 export const siteConfig = {
   siteName: 'OmniNews',
   defaultFeedSort: 'threads',
-  captchaSiteKey: '',
   emailContact: '',
   facebookURL: '',
   twitterURL: '',

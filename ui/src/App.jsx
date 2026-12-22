@@ -1,18 +1,12 @@
-import PropTypes from 'prop-types';
 import { useCallback, useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useDispatch, useSelector } from 'react-redux';
-import { Redirect, Route, Switch, useHistory, useLocation } from 'react-router-dom';
+import { Route, Switch, useHistory, useLocation } from 'react-router-dom';
 import AppUpdate from './AppUpdate';
-import { ButtonClose } from './components/Button';
-import LoginPrompt from './components/LoginPrompt';
-import Modal from './components/Modal';
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
-import Signup from './components/Signup';
 import Snacks from './components/Snacks';
 import Elements from './Elements';
-import { isDeviceStandalone, mfetchjson } from './helper';
 import { useCanonicalTag, useLoading, useWindowWidth } from './hooks';
 import About from './pages/About';
 import AllCommunities from './pages/AllCommunities';
@@ -20,7 +14,6 @@ import AppLoading from './pages/AppLoading';
 import Community from './pages/Community';
 import Guidelines from './pages/Guidelines';
 import Home from './pages/Home';
-import Login from './pages/Login';
 import MarkdownGuide from './pages/MarkdownGuide';
 import ModeratorGuidelines from './pages/ModeratorGuidelines';
 import NotFound from './pages/NotFound';
@@ -28,15 +21,8 @@ import Offline from './pages/Offline';
 import Post from './pages/Post';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import Terms from './pages/Terms';
-import {
-  initialFieldsSet,
-  loginModalOpened,
-  signupModalOpened,
-  snackAlert,
-  toggleSidebarOpen,
-} from './slices/mainSlice';
-import LoginForm from './views/LoginForm';
-import { fetchInitial } from './api/initial';
+import { snackAlert, toggleSidebarOpen } from './slices/mainSlice';
+import { loadGroups } from './api/load-groups';
 
 // Value taken from _mixins.scss file.
 const tabletBreakpoint = 1170;
@@ -72,55 +58,14 @@ const App = () => {
   useEffect(() => {
     if (!isOnline) return;
     (async function () {
-      // See if user is logged in. This is the first API call.
       try {
-        // const initial = await mfetchjson('/api/_initial');
-        // const res = await fetch('/api/_initial');
-        const res = await fetchInitial();
-
-        if (!res.ok) {
-          if (res.status === 408) {
-            // Network error
-            setIsOnline(false);
-          } else {
-            throw new Error(await res.text());
-          }
-        }
-
-        const initial = await res.json();
-
-        // Save CSRF token in localStorage because service workers don't cache
-        // Cookies.
-        window.localStorage.setItem('csrftoken', res.headers.get('Csrf-Token'));
-
-        dispatch(initialFieldsSet(initial));
+        await dispatch(loadGroups());
       } catch (err) {
         console.error(err);
         dispatch(snackAlert('Something went wrong.'));
       }
       setLoading('loaded');
     })();
-  }, [isOnline]);
-
-  // Analytics.
-  useEffect(() => {
-    if (!isOnline) return;
-    const f = async () => {
-      if (isDeviceStandalone()) {
-        // Track PWA use.
-        try {
-          await mfetchjson(`/api/analytics`, {
-            method: 'POST',
-            body: JSON.stringify({
-              event: 'pwa_use',
-            }),
-          });
-        } catch (error) {
-          console.error(error);
-        }
-      }
-    };
-    f();
   }, [isOnline]);
 
   const width = useWindowWidth();
@@ -143,9 +88,6 @@ const App = () => {
   }, [sidebarOpen]);
 
   const titleTemplate = `%s - ${import.meta.env.VITE_SITENAME}`;
-
-  const loginModalOpen = useSelector((state) => state.main.loginModalOpen);
-  const signupModalOpen = useSelector((state) => state.main.signupModalOpen);
 
   // Offline page is only rendered if the user goes to a new page while the
   // internet connectivity is lost.
@@ -187,21 +129,6 @@ const App = () => {
       )}
       <AppSwitch />
       <Snacks />
-      <LoginPrompt />
-      <Signup open={signupModalOpen} onClose={() => dispatch(signupModalOpened(false))} />
-      <Modal
-        open={loginModalOpen}
-        onClose={() => dispatch(loginModalOpened(false))}
-        noOuterClickClose={false}
-      >
-        <div className="modal-card modal-form modal-login">
-          <div className="modal-card-head">
-            <div className="modal-card-title">Login</div>
-            <ButtonClose onClick={() => dispatch(loginModalOpened(false))} />
-          </div>
-          <LoginForm isModal />
-        </div>
-      </Modal>
     </>
   );
 };
@@ -213,15 +140,7 @@ const AppSwitch = () => {
     <>
       <Switch>
         {import.meta.env.MODE !== 'production' && <Route path="/elements" component={Elements} />}
-        {/*
-        <Route exact path="/search">
-          <Search />
-        </Route>
-        */}
-        <Route exact path="/login">
-          <Login />
-        </Route>
-        <Route exact path={['/', '/subscriptions', '/all']}>
+        <Route exact path="/">
           <Home />
         </Route>
         <Route exact path="/groups">
@@ -257,37 +176,6 @@ const AppSwitch = () => {
       </Switch>
     </>
   );
-};
-
-/*
- * Redirects the logged out user to the login page.
- *
- */
-const ProtectedRoute = ({ children, ...rest }) => {
-  const user = useSelector((state) => state.main.user);
-  const loggedIn = user !== null;
-
-  return (
-    <Route
-      {...rest}
-      render={({ location }) =>
-        loggedIn ? (
-          children
-        ) : (
-          <Redirect
-            to={{
-              pathname: '/login',
-              state: { from: location },
-            }}
-          />
-        )
-      }
-    />
-  );
-};
-
-ProtectedRoute.propTypes = {
-  children: PropTypes.element,
 };
 
 /*

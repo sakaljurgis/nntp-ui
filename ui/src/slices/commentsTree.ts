@@ -25,7 +25,7 @@ export class Node {
   }
 }
 
-export function searchTree(root: Node, commentId: string, commentDepth?: number): Node | null {
+function searchTree(root: Node, commentId: string, commentDepth?: number): Node | null {
   if (root.comment && root.comment.id === commentId) return root;
   if (!root.children || root.children.length === 0) return null;
   if (commentDepth !== undefined && root.children[0].comment!.depth > commentDepth) return null;
@@ -41,15 +41,9 @@ export function searchTree(root: Node, commentId: string, commentDepth?: number)
   return null;
 }
 
-function pushComment(node: Node, comment: Comment, pushToFront: boolean = false): Node {
-  const newNode = new Node(comment, null, node);
+function pushComment(node: Node, comment: Comment) {
   if (!node.children) node.children = [];
-  if (pushToFront) {
-    node.children.unshift(newNode);
-  } else {
-    node.children.push(newNode);
-  }
-  return newNode;
+  node.children.push(new Node(comment, null, node));
 }
 
 export function commentsTree(comments: Comment[] = [], root?: Node): Node {
@@ -111,53 +105,4 @@ function mergeTrees(root: Node, partials: Node[] = []) {
     if (p !== undefined) console.error('Comments tree: orphaned node');
   });
   return root;
-}
-
-function updateNoReplies(node: Node) {
-  let parent = node.parent;
-  while (parent) {
-    if (parent.comment) parent.comment.noReplies++; // could be root
-    parent.noRepliesRendered++;
-    parent = parent.parent;
-  }
-  return node;
-}
-
-export function addComment(root: Node, comment: Comment) {
-  let node;
-  if (comment.parentId === null) {
-    node = pushComment(root, comment, true);
-  } else {
-    const hit = searchTree(root, comment.parentId, comment.depth);
-    if (hit === null) {
-      throw new Error(`Parent comment not found (commentId:${comment.id})`);
-    }
-    node = pushComment(hit, comment, true);
-  }
-  updateNoReplies(node);
-  updateNoRendered(root);
-  return node;
-}
-
-export function updateComment(root: Node, comment: Comment) {
-  const hit = searchTree(root, comment.id, comment.depth);
-  if (hit === null) {
-    throw new Error(`Comment not found (commentId:${comment.id})`);
-  }
-  hit.comment = {
-    ...hit.comment,
-    ...comment,
-  };
-  return hit;
-}
-
-export function countChildrenReplies(node: Node) {
-  let n = 0;
-  if (node.children) {
-    n = node.children.length;
-    for (let i = 0; i < node.children.length; i++) {
-      n += node.children[i].comment!.noReplies;
-    }
-  }
-  return n;
 }

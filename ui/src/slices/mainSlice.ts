@@ -1,9 +1,7 @@
-import { ThunkDispatch } from 'redux-thunk';
-import { APIError, mfetch, mfetchjson } from '../helper';
+import { APIError } from '../helper';
 import { getDevicePreference, setDevicePreference } from '../devicePrefs';
-import { CommunitiesSort, Community, Mute, Mutes, User } from '../serverTypes';
-import { AppDispatch, RootState, UnknownAction } from '../store';
-import { communitiesAdded } from './communitiesSlice';
+import { CommunitiesSort, Community } from '../serverTypes';
+import { AppDispatch, UnknownAction } from '../store';
 
 export interface Alert {
   id: string | number | null;
@@ -11,64 +9,23 @@ export interface Alert {
   timer?: number;
 }
 
-export interface InitialValues {
-  signupsDisabled: boolean;
-  user: User | null;
-  communities: Community[];
-  noUsers: number;
-  mutes: Mutes;
-}
-
 export interface MainState {
-  user: User | null; // If null, user is not logged in.
-  appInstallButton: {
-    show: boolean;
-    deferredPrompt: unknown;
-  };
   sidebarCommunities: Community[];
-  allCommunities: {
-    items: string[];
-    loading: boolean;
-  };
   alerts: Alert[]; // An array of { timestamp: 032948023, text: 'message' }.
-  loginPromptOpen: boolean;
-  signupsDisabled: boolean;
   sidebarOpen: boolean;
   sidebarCommunitiesExpanded: boolean;
   sidebarScrollY: number;
-  noUsers: number;
-  loginModalOpen: boolean;
-  signupModalOpen: boolean;
-  mutes: Mutes;
   feedLayout: string;
   allCommunitiesSort: CommunitiesSort;
   allCommunitiesSearchQuery: string;
 }
 
 const initialState: MainState = {
-  user: null,
-  appInstallButton: {
-    show: false,
-    deferredPrompt: undefined,
-  },
   sidebarCommunities: [],
-  allCommunities: {
-    items: [],
-    loading: true,
-  },
   alerts: [],
-  loginPromptOpen: false,
-  signupsDisabled: false,
   sidebarOpen: false,
   sidebarCommunitiesExpanded: false,
   sidebarScrollY: 0,
-  noUsers: 0,
-  loginModalOpen: false,
-  signupModalOpen: false,
-  mutes: {
-    userMutes: [],
-    communityMutes: [],
-  },
   feedLayout: (getDevicePreference('feed_layout') ?? 'card') as string,
   allCommunitiesSort: 'size',
   allCommunitiesSearchQuery: '',
@@ -79,40 +36,10 @@ export default function mainReducer(
   action: UnknownAction
 ): MainState {
   switch (action.type) {
-    case 'main/initialValuesAdded': {
-      const payload = action.payload as InitialValues;
-      const values = {
-        noUsers: payload.noUsers,
-        signupsDisabled: payload.signupsDisabled,
-      };
-      return {
-        ...state,
-        ...values,
-      };
-    }
-    case 'main/userLoggedIn': {
-      const user = action.payload as User;
-      return {
-        ...state,
-        user,
-      };
-    }
-    case 'main/userLoggedOut': {
-      return {
-        ...state,
-        user: null,
-      };
-    }
     case 'main/sidebarCommunitiesUpdated': {
       return {
         ...state,
         sidebarCommunities: action.payload as Community[],
-      };
-    }
-    case 'main/allCommunitiesUpdated': {
-      return {
-        ...state,
-        allCommunities: action.payload as { items: string[]; loading: boolean },
       };
     }
     case 'main/alertAdded': {
@@ -137,79 +64,10 @@ export default function mainReducer(
         alerts: state.alerts.filter((alert) => alert.id !== action.payload),
       };
     }
-    case 'main/loginPromptToggled': {
-      return {
-        ...state,
-        loginPromptOpen: !state.loginPromptOpen,
-      };
-    }
     case 'main/toggleSidebarOpen': {
       return {
         ...state,
         sidebarOpen: !state.sidebarOpen,
-      };
-    }
-    case 'main/signupModalOpened': {
-      return {
-        ...state,
-        signupModalOpen: action.payload as boolean,
-      };
-    }
-    case 'main/loginModalOpened': {
-      return {
-        ...state,
-        loginModalOpen: action.payload as boolean,
-      };
-    }
-    case 'main/appInstallButtonUpdate': {
-      return {
-        ...state,
-        appInstallButton: action.payload as { show: boolean; deferredPrompt: unknown },
-      };
-    }
-    case 'main/mutesAdded': {
-      return {
-        ...state,
-        mutes: {
-          ...state.mutes,
-          ...(action.payload as Mutes),
-        },
-      };
-    }
-    case 'main/muteAdded': {
-      const mute = action.payload as Mute;
-      const communityMutes = [...(state.mutes.communityMutes || [])];
-      const userMutes = [...(state.mutes.userMutes || [])];
-      if (mute.type === 'community') {
-        communityMutes.push(mute);
-      } else {
-        userMutes.push(mute);
-      }
-      return {
-        ...state,
-        mutes: {
-          communityMutes,
-          userMutes,
-        },
-      };
-    }
-    case 'main/muteRemoved': {
-      const { type, objectId } = action.payload as { type: string; objectId: string };
-      const filter = (mutes: Mute[]) => {
-        return mutes.filter((mute) => {
-          if (type === 'community') {
-            return mute.mutedCommunityId !== objectId;
-          } else {
-            return mute.mutedUserId !== objectId;
-          }
-        });
-      };
-      return {
-        ...state,
-        mutes: {
-          communityMutes: filter(state.mutes.communityMutes || []),
-          userMutes: filter(state.mutes.userMutes || []),
-        },
       };
     }
     case 'main/sidebarCommunitiesExpandToggle': {
@@ -248,38 +106,9 @@ export default function mainReducer(
   }
 }
 
-// miscInitialValuesAdded sets all the values that were not set by other
-// dispatch calls previously.
-export const miscInitialValuesAdded = (payload: InitialValues) => {
-  return { type: 'main/initialValuesAdded', payload };
-};
-
-export const userLoggedIn = (user: User) => {
-  return { type: 'main/userLoggedIn', payload: user };
-};
-
-export const userLoggedOut = () => {
-  return { type: 'main/userLoggedOut' };
-};
-
 export const sidebarCommunitiesUpdated = (communities?: Community[] | null) => {
   return { type: 'main/sidebarCommunitiesUpdated', payload: communities || [] };
 };
-
-export const allCommunitiesUpdated =
-  (communities: Community[] = []) =>
-  (dispatch: ThunkDispatch<RootState, unknown, UnknownAction>) => {
-    communities = communities || [];
-    const names = communities.map((item) => item.name);
-    dispatch({
-      type: 'main/allCommunitiesUpdated',
-      payload: {
-        items: names || [],
-        loading: false,
-      },
-    });
-    dispatch(communitiesAdded(communities));
-  };
 
 export const snackAlert =
   (text: string, id: string | number | null, timeout = 3000) =>
@@ -304,144 +133,8 @@ export const snackAlertError = (error: unknown) => {
   return snackAlert('Something went wrong.', 'generic');
 };
 
-export const loginPromptToggled = () => {
-  return { type: 'main/loginPromptToggled' };
-};
-
 export const toggleSidebarOpen = () => {
   return { type: 'main/toggleSidebarOpen' };
-};
-
-export const signupModalOpened = (open = true) => {
-  return { type: 'main/signupModalOpened', payload: open };
-};
-
-export const loginModalOpened = (open = true) => {
-  return { type: 'main/loginModalOpened', payload: open };
-};
-
-export const showAppInstallButton = (show: boolean, deferredPrompt: unknown) => {
-  return {
-    type: 'main/appInstallButtonUpdate',
-    payload: {
-      show,
-      deferredPrompt,
-    },
-  };
-};
-
-export const muteUser =
-  (userId: string, username: string) =>
-  async (dispatch: ThunkDispatch<RootState, unknown, UnknownAction>) => {
-    try {
-      const mutes = await mfetchjson('/api/mutes', {
-        method: 'POST',
-        body: JSON.stringify({
-          userId: userId,
-        }),
-      });
-      dispatch(mutesAdded(mutes));
-      dispatch(
-        snackAlert(
-          `Posts from @${username} won't appear on any of your feeds from now on.`,
-          null,
-          5000
-        )
-      );
-    } catch (error) {
-      dispatch(snackAlertError(error));
-    }
-  };
-
-export const unmuteUser =
-  (userId: string, username: string) =>
-  async (dispatch: ThunkDispatch<RootState, unknown, UnknownAction>) => {
-    try {
-      const res = await mfetch(`/api/mutes/users/${userId}`, {
-        method: 'DELETE',
-      });
-      if (res.ok) {
-        dispatch(muteRemoved('user', userId));
-        dispatch(snackAlert(`Unmuted @${username}`, null));
-      } else {
-        throw new Error('Failed unmuting user: ' + (await res.text()));
-      }
-    } catch (error) {
-      dispatch(snackAlertError(error));
-    }
-  };
-
-export const muteCommunity =
-  (communityId: string, communityName: string) =>
-  async (dispatch: ThunkDispatch<RootState, unknown, UnknownAction>) => {
-    try {
-      const mutes = await mfetchjson('/api/mutes', {
-        method: 'POST',
-        body: JSON.stringify({
-          communityId: communityId,
-        }),
-      });
-      dispatch(mutesAdded(mutes));
-      dispatch(snackAlert(`Posts from /${communityName} won't appear on All anymore.`, null, 5000));
-    } catch (error) {
-      dispatch(snackAlertError(error));
-    }
-  };
-
-export const unmuteCommunity =
-  (communityId: string, communityName: string) =>
-  async (dispatch: ThunkDispatch<RootState, unknown, UnknownAction>) => {
-    try {
-      const res = await mfetch(`/api/mutes/communities/${communityId}`, {
-        method: 'DELETE',
-      });
-      if (res.ok) {
-        dispatch(muteRemoved('community', communityId));
-        dispatch(snackAlert(`Unmuted /${communityName}`, null));
-      } else {
-        throw new Error('Failed unmuting user: ' + (await res.text()));
-      }
-    } catch (error) {
-      dispatch(snackAlertError(error));
-    }
-  };
-
-export const mutesAdded = (mutes: Mutes) => {
-  return { type: 'main/mutesAdded', payload: mutes };
-};
-
-export const muteAdded = (mute: Mute) => {
-  return { type: 'main/muteAdded', payload: mute };
-};
-
-export const muteRemoved = (type = '', objectId = '') => {
-  return { type: 'main/muteRemoved', payload: { type, objectId } };
-};
-
-export const selectIsUserMuted = (userId: string) => (state: RootState) => {
-  const userMutes = state.main.mutes.userMutes || [];
-  let authorMuted = false;
-  for (let i = 0; i < userMutes.length; i++) {
-    const mute = userMutes[i];
-    if (mute.mutedUserId === userId) {
-      authorMuted = true;
-      break;
-    }
-  }
-  return authorMuted;
-};
-
-export const selectIsCommunityMuted = (communityId: string) => (state: RootState) => {
-  const communityMutes = state.main.mutes.communityMutes || [];
-  let muted = false;
-  for (let i = 0; i < communityMutes.length; i++) {
-    const mute = communityMutes[i];
-    if (mute.mutedCommunityId === communityId) {
-      muted = true;
-      break;
-    }
-  }
-  return muted;
 };
 
 export const sidebarScrollYUpdated = (scrollY: number) => {
@@ -450,15 +143,6 @@ export const sidebarScrollYUpdated = (scrollY: number) => {
 
 export const feedLayoutChanged = (newLayout: string) => {
   return { type: 'main/feedLayoutChanged', payload: newLayout };
-};
-
-export const initialFieldsSet = (initial: InitialValues) => (dispatch: AppDispatch) => {
-  if (initial.user) {
-    dispatch(userLoggedIn(initial.user));
-  }
-  dispatch(sidebarCommunitiesUpdated(initial.communities));
-  dispatch(mutesAdded(initial.mutes));
-  dispatch(miscInitialValuesAdded(initial));
 };
 
 export const allCommunitiesSortChanged = (sort: CommunitiesSort) => {

@@ -4,7 +4,7 @@ const Offline = () => {
   const handleRetry = () => window.location.reload();
   return (
     <>
-      <Navbar offline />
+      <Navbar />
       <div className="page-content page-notfound page-offline">
         <h1>You're offline</h1>
         <p>Check your internet connection.</p>
