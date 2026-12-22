@@ -70,21 +70,6 @@
             font-weight: 400;
         }
     }
-    .notifications {
-        --size: 400px;
-        > .dropdown-menu {
-            position: absolute;
-            right: 0;
-            width: var(--size);
-            min-width: 400px;
-            padding: 0;
-            transform: translateX(calc((var(--size) / 2) - 10px));
-            scrollbar-color: rgba(var(--base-gray), 0.5) transparent;
-            @media screen and (max-width: 1540px) {
-                transform: translateX(140px);
-            }
-        }
-    }
     @include mixins.tablet {
         .button-hamburger {
             display: flex;
