@@ -1,0 +1,653 @@
+// Checks of the built app in a real browser, against a real PocketBase server.
+// Run all or some of them with run.mjs. The ids are of messages on the server
+// this app was made for.
+import { writeFileSync } from 'node:fs';
+
+const [scenario, port, B, shots] = process.argv.slice(2);
+const D = `http://127.0.0.1:${port}`;
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function page(path, w = 1200) {
+  const t = await (await fetch(`${D}/json/new?about:blank`, { method: 'PUT' })).json();
+  const ws = new WebSocket(t.webSocketDebuggerUrl);
+  await new Promise((r) => (ws.onopen = r));
+  let id = 0;
+  const p = new Map(),
+    errs = [],
+    reqs = [];
+  ws.onmessage = (m) => {
+    const d = JSON.parse(m.data);
+    if (d.id) {
+      p.get(d.id)(d);
+      p.delete(d.id);
+    } else if (d.method === 'Runtime.exceptionThrown')
+      errs.push(d.params.exceptionDetails.exception?.description?.slice(0, 150));
+    else if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error')
+      errs.push(String(d.params.args[0]?.value ?? d.params.args[0]?.description).slice(0, 150));
+    else if (d.method === 'Network.requestWillBeSent') reqs.push(d.params.request.url);
+  };
+  const c = (method, params = {}) =>
+    new Promise((r) => {
+      p.set(++id, r);
+      ws.send(JSON.stringify({ id, method, params }));
+    });
+  const ev = async (e) => {
+    const r = await c('Runtime.evaluate', {
+      expression: e,
+      awaitPromise: true,
+      returnByValue: true,
+    });
+    if (r.result.exceptionDetails)
+      throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 300));
+    return r.result.result.value;
+  };
+  await c('Runtime.enable');
+  await c('Network.enable');
+  await c('Page.enable');
+  await c('Emulation.setFocusEmulationEnabled', { enabled: true });
+  await c('Emulation.setDeviceMetricsOverride', {
+    width: w,
+    height: 1000,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await c('Page.navigate', { url: B + path });
+  const until = async (e, ms = 15000) => {
+    const s = Date.now();
+    while (Date.now() - s < ms) {
+      try {
+        if (await ev(`!!(${e})`)) return true;
+      } catch {}
+      await sleep(100);
+    }
+    return false;
+  };
+  const typeIn = async (sel, q) => {
+    await ev(
+      `(()=>{const i=document.querySelector(${JSON.stringify(sel)});i.focus();Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(i,${JSON.stringify(q)});i.dispatchEvent(new Event('input',{bubbles:true}))})()`
+    );
+    await sleep(60);
+    for (const type of ['keyDown', 'keyUp'])
+      await c('Input.dispatchKeyEvent', {
+        type,
+        key: 'Enter',
+        code: 'Enter',
+        windowsVirtualKeyCode: 13,
+        text: type === 'keyDown' ? '\r' : undefined,
+      });
+  };
+  const type = async (q) => {
+    if (!(await until(`document.querySelector('.navbar .input-search input')`)))
+      throw new Error(
+        'no search box: ' + (await ev('location.href+" "+document.body.innerText.slice(0,200)'))
+      );
+    await ev(
+      `(()=>{const i=document.querySelector('.navbar .input-search input');i.focus();Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(i,${JSON.stringify(q)});i.dispatchEvent(new Event('input',{bubbles:true}))})()`
+    );
+    await sleep(60);
+    for (const type of ['keyDown', 'keyUp'])
+      await c('Input.dispatchKeyEvent', {
+        type,
+        key: 'Enter',
+        code: 'Enter',
+        windowsVirtualKeyCode: 13,
+        text: type === 'keyDown' ? '\r' : undefined,
+      });
+  };
+  return {
+    ev,
+    until,
+    type,
+    typeIn,
+    errs,
+    reqs,
+    shot: async (name) => {
+      if (!shots) return;
+      const r = await c('Page.captureScreenshot');
+      writeFileSync(`${shots}/${name}.png`, Buffer.from(r.result.data, 'base64'));
+    },
+    close: () => fetch(`${D}/json/close/${t.id}`),
+  };
+}
+const loaded = `document.querySelector('.feed .post-card-title, .feed .post-card a[href*="/post/"], .feed-none') && !document.querySelector('.feed .is-skeleton, .feed [class*=skeleton]')`;
+const title = `document.querySelector('.select-bar-name')?.textContent`;
+const ids = `new Set([...document.querySelectorAll('.feed a[href*="/post/"]')].map(a=>a.getAttribute('href').split('/post/')[1].split(/[/?#]/)[0])).size`;
+const out = [];
+const ok = (n, v, x = '') => out.push(`${v ? 'PASS' : 'FAIL'} ${n} ${x}`);
+const T = {
+  async empty() {
+    const p = await page('/?q=zzqqxxyy');
+    ok(
+      'empty: says nothing found',
+      await p.until(`document.querySelector('.feed-none')?.textContent==='Nothing found'`),
+      await p.ev(`document.querySelector('.feed')?.innerText.slice(0,80)`)
+    );
+    ok('empty: no sort menu', !(await p.ev(`!!document.querySelector('.select-bar-dp-target')`)));
+    await p.shot('empty');
+    return p;
+  },
+  async paging() {
+    const p = await page('/?q=benzinas');
+    await p.until(loaded);
+    const seen = new Set();
+    let end = false;
+    for (let i = 0; i < 70 && !end; i++) {
+      for (const h of await p.ev(
+        `[...document.querySelectorAll('.feed a[href*="/post/"]')].map(a=>a.getAttribute('href').split('/post/')[1].split(/[/?#]/)[0])`
+      ))
+        seen.add(h);
+      end = await p.ev(
+        `!!document.querySelector('.feed-no-more')&&scrollY+innerHeight>=document.documentElement.scrollHeight-5`
+      );
+      await p.ev('scrollBy(0,700)');
+      await sleep(250);
+    }
+    const total = (await (await fetch(B + '/search?q=benzinas')).json()).estimatedTotalHits;
+    ok('paging: every result shown', seen.size === total, `${seen.size} of ${total}`);
+    ok(
+      'paging: end text',
+      await p.ev(`document.querySelector('.feed-no-more')?.textContent==='No more results'`)
+    );
+    return p;
+  },
+  async group() {
+    const p = await page('/autos');
+    await p.until(loaded);
+    ok(
+      'group: box shown',
+      await p.ev(
+        `document.querySelector('.navbar .input-search input')?.placeholder==='Search in autos'`
+      )
+    );
+    await p.type('benzinas');
+    ok(
+      'group: title',
+      await p.until(`${title}==='Search for "benzinas" in autos'`),
+      await p.ev(title)
+    );
+    await p.until(loaded);
+    await sleep(500);
+    ok(
+      'group: stays in group',
+      await p.ev(`location.pathname+location.search==='/autos?q=benzinas'`)
+    );
+    ok(
+      'group: filter sent',
+      p.reqs.some((u) => u.includes('/search?') && u.includes('group=omnitel.autos'))
+    );
+    ok('group: has results', (await p.ev(ids)) > 0, await p.ev(ids));
+    await p.shot('group');
+    return p;
+  },
+  async special() {
+    const p = await page('/');
+    await p.until(loaded);
+    await p.type('šiandien & 100% #a');
+    await p.until(`location.search.includes('q=')`);
+    await p.until(loaded);
+    ok(
+      'special: text kept',
+      await p.ev(
+        `document.querySelector('.navbar .input-search input').value==='šiandien & 100% #a'`
+      ),
+      await p.ev('location.search')
+    );
+    ok(
+      'special: sent whole',
+      p.reqs.some(
+        (u) =>
+          new URL(u).pathname === '/search' &&
+          new URL(u).searchParams.get('q') === 'šiandien & 100% #a'
+      )
+    );
+    await p.type('');
+    ok(
+      'special: clearing returns to feed',
+      await p.until(`location.search===''&&${title}==='Home'&&${ids}>3`)
+    );
+    return p;
+  },
+  async quick() {
+    const p = await page('/');
+    await p.until(`document.querySelector('.navbar .input-search input')`);
+    await p.type('benzinas');
+    await p.type('kompiuteris');
+    await p.type('telefonas');
+    ok(
+      'quick: last search wins',
+      await p.until(`${title}==='Search for "telefonas"'&&(${loaded})&&${ids}>3`),
+      await p.ev(title)
+    );
+    return p;
+  },
+  async back() {
+    const p = await page('/?q=benzinas');
+    await p.until(loaded);
+    for (let i = 0; i < 14; i++) {
+      await p.ev('scrollBy(0,500)');
+      await sleep(200);
+    }
+    const y = await p.ev('scrollY');
+    await p.ev(
+      `(()=>{const a=[...document.querySelectorAll('.feed a[href*="/post/"]')].find(a=>{const r=a.getBoundingClientRect();return r.top>100&&r.top<800});a.click()})()`
+    );
+    const opened = await p.until(
+      `location.pathname.includes('/post/')&&document.querySelector('.page-post')`
+    );
+    await sleep(800);
+    await p.ev('history.back()');
+    await p.until(`${title}?.startsWith('Search')`);
+    await sleep(1000);
+    const y2 = await p.ev('scrollY');
+    ok('back: returns to the same place', opened && Math.abs(y - y2) < 400, `${y} -> ${y2}`);
+    return p;
+  },
+  async feeds() {
+    const p = await page('/?sort=replies');
+    await p.until(loaded);
+    ok(
+      'feeds: replies sort',
+      await p.ev(`document.querySelector('.select-bar-dp-target')?.textContent==='New replies'`)
+    );
+    for (let i = 0; i < 10; i++) {
+      await p.ev('scrollBy(0,900)');
+      await sleep(250);
+    }
+    ok(
+      'feeds: next page loads',
+      p.reqs.some((u) => u.includes('/articles/records') && u.includes('page=2'))
+    );
+    await p.ev(
+      `document.querySelector('.sidebar-left a[href="/books"], a[href="/books"]').click()`
+    );
+    ok('feeds: switching to a group', await p.until(`${title}==='books'&&(${loaded})`));
+    await p.ev(`document.querySelector('a[href="/groups"]').click()`);
+    await p.until(
+      `location.pathname==='/groups'&&document.querySelector('.comms-list-item, .page-comms-header')`
+    );
+    ok(
+      'feeds: no box on the groups page',
+      await p.ev(`location.pathname==='/groups'&&!document.querySelector('.navbar .input-search')`)
+    );
+    return p;
+  },
+  async full() {
+    const j = async (u) => (await fetch(B + u)).json(),
+      A = '/api/collections/articles/records';
+    const root = '7y9gj3033x5v7gh';
+    const p = await page('/autos/post/' + root);
+    const btn = `document.querySelector('.post-card-text .message-show-full')`;
+    ok('full: button on cut thread', await p.until(btn));
+    const len = `document.querySelector('.post-card-text').innerText.length`;
+    const a = await p.ev(len);
+    await p.ev(btn + '?.click()');
+    ok(
+      'full: thread text loads',
+      await p.until(`!${btn}&&${len}>${a}`),
+      `${a} -> ${await p.ev(len)}`
+    );
+    const r = await j(A + '/048tt53y697qi7b?fields=id,thread');
+    const q = await page('/autos/post/' + r.thread);
+    const c = `document.querySelector('.post-comment .message-show-full')`;
+    ok('full: button on cut reply', await q.until(c));
+    const n = await q.ev(`document.querySelectorAll('.message-show-full').length`);
+    await q.ev(c + '?.click()');
+    ok(
+      'full: reply loads',
+      await q.until(`document.querySelectorAll('.message-show-full').length===${n - 1}`),
+      `buttons ${n}`
+    );
+    return p;
+  },
+  async raw() {
+    const t = '2h3n4vaw4ay06w5';
+    const d = await (
+      await fetch(
+        B +
+          `/api/collections/articles/records?perPage=1&sort=date&filter=${encodeURIComponent(`thread="${t}"&&isTruncated=true`)}`
+      )
+    ).json();
+    const a = d.items[0];
+    const want = (
+      await (await fetch(B + `/api/files/articles/${a.id}/${a.fullTextFile}`)).text()
+    ).replace(/\r/g, '').length;
+    const p = await page(`/autos/post/${t}`);
+    await p.until(`document.querySelectorAll('.post-comment').length>20`, 20000);
+    ok(
+      'raw: no extra buttons for shortened quotes',
+      await p.ev(`document.querySelectorAll('.message-show-full').length===0`)
+    );
+    const n = await p.ev(`document.querySelectorAll('.post-comment').length`);
+    let best = false;
+    p.reqs.length = 0;
+    await p.ev(
+      `(()=>{window.__b=[...document.querySelectorAll('button')].filter(b=>b.textContent.trim()==='Show raw message');})()`
+    );
+    const total = await p.ev('window.__b.length');
+    for (let i = 0; i < total && !best; i++) {
+      await p.ev(`window.__b[${i}].click()`);
+      await sleep(120);
+      if (p.reqs.some((u) => u.includes('/api/files/') && u.includes('article'))) {
+        best = true;
+        const f = p.reqs.find((u) => u.includes('/api/files/') && u.includes('article'));
+        const w = (await (await fetch(f)).text()).replace(/\r/g, '').length;
+        await p.until(
+          `[...document.querySelectorAll('.modal-card pre')].some(x=>x.textContent.replace(/\\r/g,'').length===${w})`,
+          5000
+        );
+        ok(
+          'raw: shows the complete original',
+          await p.ev(
+            `[...document.querySelectorAll('.modal-card pre')].some(x=>x.textContent.replace(/\\r/g,'').length===${w})`
+          ),
+          `${w} characters`
+        );
+      } else
+        await p.ev(
+          `[...document.querySelectorAll('.modal-card .button-close, .modal-card-head button')].forEach(b=>b.click())`
+        );
+    }
+    if (!best)
+      ok(
+        'raw: shows the complete original',
+        false,
+        `no file request, ${n} replies ${total} buttons`
+      );
+    return p;
+  },
+  async missing() {
+    const nf = `document.querySelector('.page-notfound')`;
+    const p = await page('/autos/post/aaaaaaaaaaaaaaa');
+    ok('missing: thread', await p.until(nf));
+    const q = await page('/autos/post/a%22b');
+    ok('missing: odd id', await q.until(nf));
+    const g = await page('/nosuchgroup');
+    ok('missing: group', await g.until(nf));
+    ok(
+      'missing: no errors',
+      !q.errs.concat(g.errs).some((e) => !e.includes('ServiceWorker')),
+      q.errs
+        .concat(g.errs)
+        .filter((e) => !e.includes('ServiceWorker'))
+        .join('|')
+    );
+    return p;
+  },
+  async place() {
+    const p = await page('/');
+    await p.until(loaded);
+    for (let i = 0; i < 12; i++) {
+      await p.ev('scrollBy(0,500)');
+      await sleep(200);
+    }
+    const y = await p.ev('scrollY');
+    const lists = () =>
+      p.reqs.filter(
+        (u) =>
+          u.includes('/articles/records') &&
+          /[?&]page=1(&|$)/.test(u) &&
+          u.includes('filter=isRoot')
+      ).length;
+    const n = lists();
+    await p.ev(
+      `(()=>{const a=[...document.querySelectorAll('.feed a.post-card-title-main')].find(a=>{const r=a.getBoundingClientRect();return r.top>60&&r.top<950});a.click()})()`
+    );
+    await p.until(`location.pathname.includes('/post/')&&document.querySelector('.page-post')`);
+    await sleep(700);
+    await p.ev('history.back()');
+    await p.until(`${title}==='Home'`);
+    await sleep(1000);
+    const y2 = await p.ev('scrollY');
+    ok('place: back keeps the place', y > 1500 && Math.abs(y - y2) < 400, `${y} -> ${y2}`);
+    ok('place: back does not reload', lists() === n);
+    await p.ev(`document.querySelector('.sidebar-left a[href="/"]').click()`);
+    await sleep(1200);
+    ok('place: Home loads new posts', lists() === n + 1, `${lists() - n}`);
+    ok('place: Home goes to the top', (await p.ev('scrollY')) < 50, await p.ev('scrollY'));
+    await p.ev('scrollBy(0,900)');
+    await sleep(300);
+    const m = lists();
+    await p.ev(`document.querySelector('.navbar-logo').click()`);
+    await sleep(1200);
+    ok('place: logo loads new posts', lists() > m, `${lists() - m}`);
+    const k = lists();
+    await p.ev(`document.querySelector('.sidebar-left a[href="/autos"]').click()`);
+    await p.until(`${title}==='autos'&&(${loaded})`);
+    const g1 = p.reqs.filter((u) => u.includes('groups.id')).length;
+    await p.ev(`document.querySelector('.sidebar-left a[href="/autos"]').click()`);
+    await sleep(1200);
+    ok(
+      'place: tapping the open group reloads it',
+      p.reqs.filter((u) => u.includes('groups.id')).length === g1 + 1
+    );
+    const k1 = lists();
+    await p.ev('history.back()');
+    await p.until(`${title}==='Home'&&(${loaded})`);
+    await sleep(500);
+    ok('place: back from a group does not reload', lists() === k1 && true, `${k} ${k1} ${lists()}`);
+    return p;
+  },
+  async phone() {
+    const p = await page('/autos', 390);
+    await p.until(loaded);
+    const box = `document.querySelector('.sidebar.is-mobile .input-search input')`;
+    await p.ev(`document.querySelector('.navbar .button-hamburger, .hamburger-m button').click()`);
+    const vis = await p.until(
+      `${box}&&${box}.getBoundingClientRect().width>100&&${box}.getBoundingClientRect().left>=0`
+    );
+    await sleep(300);
+    await p.shot('phone');
+    ok('phone: box in the menu', vis);
+    ok('phone: searches the group', await p.ev(`${box}.placeholder==='Search in autos'`));
+    await p.typeIn('.sidebar.is-mobile .input-search input', 'benzinas');
+    ok(
+      'phone: results open',
+      await p.until(
+        `location.pathname+location.search==='/autos?q=benzinas'&&${title}==='Search for "benzinas" in autos'`
+      )
+    );
+    ok(
+      'phone: menu closes',
+      await p.until(`!document.querySelector('.sidebar.is-mobile.is-open')`)
+    );
+    await p.until(loaded);
+    await sleep(600);
+    await p.shot('phone2');
+    const q = await page('/autos/post/7y9gj3033x5v7gh', 390);
+    await q.until(`document.querySelector('.page-post')`);
+    await q.ev(`document.querySelector('.navbar .button-hamburger, .hamburger-m button').click()`);
+    await sleep(400);
+    await q.typeIn('.sidebar.is-mobile .input-search input', 'benzinas');
+    ok(
+      'phone: search from a thread',
+      await q.until(
+        `location.pathname+location.search==='/?q=benzinas'&&${title}==='Search for "benzinas"'`
+      ),
+      await q.ev('location.href')
+    );
+    return p;
+  },
+  async video() {
+    const p = await page('/autos/post/dl9igdlq24vrjs1');
+    await p.until(`document.querySelector('.attachment video')`);
+    await p.until(`navigator.serviceWorker.controller`);
+    await p.ev('location.reload()');
+    await sleep(500);
+    ok(
+      'video: service worker is active',
+      await p.until(
+        `navigator.serviceWorker.controller&&document.querySelector('.attachment video')`
+      )
+    );
+    const v = `document.querySelector('.attachment video')`;
+    ok(
+      'video: loads',
+      await p.until(`${v}.readyState>=1&&${v}.videoWidth>0`),
+      await p.ev(`${v}.duration+' s'`)
+    );
+    const r = await p.ev(
+      `(async()=>{const v=${v};v.muted=true;await v.play();await new Promise(r=>setTimeout(r,500));const a=v.currentTime;const t=v.duration*0.8;const done=new Promise(r=>v.addEventListener('seeked',r,{once:true}));v.currentTime=t;await Promise.race([done,new Promise(r=>setTimeout(r,8000))]);const o=[a>0.05,Math.abs(v.currentTime-t)<1.5];v.pause();return o})()`
+    );
+    ok('video: plays', r[0]);
+    ok('video: seeks', r[1]);
+    ok(
+      'video: not in the gallery',
+      await p.ev(`![...document.querySelectorAll('img')].some(i=>/\\.mp4/i.test(i.src))`)
+    );
+    await p.ev(`${v}.scrollIntoView({block:'center'})`);
+    await sleep(400);
+    await p.shot('video');
+    return p;
+  },
+  async audio() {
+    for (const [n, t] of [
+      ['mp3', 'nhx301421mv570j'],
+      ['m4a', '76663yp60344j87'],
+      ['flac', '419ca05133sjm98'],
+    ]) {
+      const p = await page('/autos/post/' + t);
+      const a = `document.querySelector('.attachment audio')`;
+      await p.until(a);
+      ok(
+        `audio: ${n} loads`,
+        await p.until(`${a}.readyState>=1&&${a}.duration>0`),
+        await p.ev(`${a}?.duration`)
+      );
+    }
+    return page('/groups');
+  },
+  async files() {
+    const p = await page('/autos/post/xd260ismqu7zgc4');
+    const l = `document.querySelector('.attachment.is-pdf a[target=_blank]')`;
+    ok('files: pdf link', await p.until(l), await p.ev(`${l}?.textContent`));
+    ok(
+      'files: pdf opens in a tab',
+      await p.ev(
+        `(async()=>{const r=await fetch(${l}.href);return r.headers.get('content-type')==='application/pdf'&&!r.headers.get('content-disposition').startsWith('attachment')})()`
+      )
+    );
+    ok(
+      'files: pdf download',
+      await p.ev(
+        `(async()=>{const r=await fetch(document.querySelector('.attachment-download').href);return r.headers.get('content-disposition').startsWith('attachment')})()`
+      )
+    );
+    await p.shot('pdf');
+    const q = await page('/autos/post/lz4wi7jq75q9m3s');
+    ok(
+      'files: exe is a download',
+      await q.until(`document.querySelector('.attachment.is-file .attachment-download')`),
+      await q.ev(`document.querySelector('.attachment-name')?.textContent`)
+    );
+    ok('files: no broken picture', await q.ev(`!document.querySelector('.post-image-gallery')`));
+    const s = await page('/autos/post/sptt1uqahmphjmh');
+    await s.until(`document.querySelector('.post-comment')`);
+    await sleep(500);
+    ok('files: signatures hidden', await s.ev(`!document.body.innerHTML.includes('signature_')`));
+    return p;
+  },
+  async card() {
+    const j = async (u) => (await fetch(B + u)).json();
+    const d = await j(
+      '/api/collections/articles/records?perPage=1&sort=-date&fields=id,subject,groups&filter=' +
+        encodeURIComponent(`isRoot=true&&files~".mp4"`)
+    );
+    const id = d.items[0].id;
+    const q = d.items[0].subject.replace(/[^\p{L}\p{N} ]/gu, ' ').trim();
+    const p = await page('/?q=' + encodeURIComponent(q));
+    const c = `[...document.querySelectorAll('.post-card')].find(x=>x.querySelector('a[href*="${id}"]'))`;
+    ok('card: video in the feed', await p.until(`${c}?.querySelector('video')`), q);
+    const h0 = await p.ev(`${c}.querySelector('video').offsetHeight`);
+    await p.until(`${c}.querySelector('video').readyState>=1`);
+    ok(
+      'card: height is fixed',
+      h0 === 520 && (await p.ev(`${c}.querySelector('video').offsetHeight`)) === 520,
+      h0
+    );
+    await p.ev(`${c}.querySelector('.attachments').scrollIntoView({block:'center'})`);
+    await sleep(500);
+    await p.shot('card');
+    await p.ev(`${c}.querySelector('.attachment-name').click()`);
+    await sleep(400);
+    ok('card: clicking it stays in the feed', await p.ev(`location.pathname==='/'`));
+    await p.ev(`${c}.querySelector('.post-card-heading').click()`);
+    ok('card: the card still opens', await p.until(`location.pathname.includes('/post/')`));
+    return p;
+  },
+  async layout() {
+    const p = await page('/');
+    await p.until(loaded);
+    const card = `document.querySelector('.feed .post-card.is-compact')`;
+    const pick = async (name) => {
+      await p.ev(
+        `document.querySelector('.select-bar .right').lastElementChild.querySelector('button').click()`
+      );
+      await p.until(
+        `[...document.querySelectorAll('.dropdown-item')].some(x=>x.textContent==='${name}')`
+      );
+      await p.ev(
+        `[...document.querySelectorAll('.dropdown-item')].find(x=>x.textContent==='${name}').click()`
+      );
+    };
+    ok('layout: cards by default', await p.ev(`!${card}`));
+    await pick('Compact');
+    ok('layout: compact', await p.until(card));
+    await p.shot('compact');
+    await pick('Card');
+    ok('layout: back to cards', await p.until(`!${card}`));
+    await p.ev(`localStorage.setItem('theme','dark')`);
+    await p.ev('location.reload()');
+    await sleep(500);
+    await p.until(loaded);
+    ok(
+      'layout: dark theme',
+      await p.ev(`document.documentElement.classList.contains('theme-dark')`)
+    );
+    return p;
+  },
+  async thread() {
+    const p = await page('/autos/post/2h3n4vaw4ay06w5');
+    const n = `document.querySelectorAll('.post-comment').length`;
+    await p.until(`${n}>20`, 20000);
+    await sleep(1500);
+    const a = await p.ev(n);
+    await p.ev(
+      `document.querySelector('.post-comment .post-comment-body-head .post-comment-collapse-minus').click()`
+    );
+    ok(
+      'thread: replies fold',
+      await p.until(`document.querySelector('.post-comment.is-collapsed')&&${n}<=${a}`)
+    );
+    await p.ev(`document.querySelector('.post-comment.is-collapsed').click()`);
+    ok(
+      'thread: replies unfold',
+      await p.until(`!document.querySelector('.post-comment.is-collapsed')&&${n}===${a}`),
+      a
+    );
+    const id = await p.ev(`[...document.querySelectorAll('.post-comment')].at(-1).id`);
+    const q = await page('/autos/post/2h3n4vaw4ay06w5/' + id);
+    ok(
+      'thread: link to a reply',
+      await q.until(
+        `document.getElementById('${id}')?.querySelector('.post-comment-text.is-focused')&&scrollY>500`,
+        20000
+      )
+    );
+    return p;
+  },
+};
+const run = T[scenario];
+if (!run) {
+  console.log(Object.keys(T).join('\n'));
+  process.exit(scenario ? 1 : 0);
+}
+try {
+  const p = await run();
+  const ignored = /ServiceWorker|SecurityError/; // Not allowed in some environments.
+  const errors = [...new Set(p.errs)].filter((e) => !ignored.test(e));
+  ok(`${scenario}: no console errors`, errors.length === 0, errors.join(' | '));
+} catch (error) {
+  ok(scenario, false, error.message);
+}
+console.log(out.join('\n'));
+process.exit(out.some((line) => line.startsWith('FAIL')) ? 1 : 0);

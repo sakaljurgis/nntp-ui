@@ -7,6 +7,7 @@
     "dev": "vite",
     "build-sw": "tsc -b && vite build --config sw.vite.config.js",
     "build": "tsc -b && vite build && npm run build-sw && npm run copy-sw",
+    "e2e": "node e2e/run.mjs",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "format": "prettier . --write",

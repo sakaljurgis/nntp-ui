@@ -17,6 +17,10 @@ npm run dev
 
 The site name and other settings are in `ui/site.config.ts`.
 
+To check the app in Chrome, run `npm run e2e`. It builds the app and uses the
+data of the server in `.env.local`. To run only some of the checks, add their
+names: `npm run e2e -- paging phone`.
+
 ## Deployment
 
 The app expects the API to be on the same host, so PocketBase serves it from its

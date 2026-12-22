@@ -15,6 +15,9 @@ dist-ssr
 # Build dir for the service worker
 dist-sw
 
+# Build dir for the browser checks
+dist-e2e
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

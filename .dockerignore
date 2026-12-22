@@ -5,3 +5,5 @@ ui/node_modules
 ui/dist
 ui/dist-sw
 ui/.env*
+ui/dist-e2e
+ui/e2e
