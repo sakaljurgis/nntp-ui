@@ -7,11 +7,6 @@
         margin: 0;
         // padding-top: var(--navbar-height);
     }
-    .sidebar-right {
-        > * {
-            margin-bottom: var(--gap);
-        }
-    }
     main {
         margin-left: var(--post-card-margin-left);
         @include mixins.mobile() {
@@ -63,24 +58,12 @@
             font-size: 1.8rem;
         }
     }
-    .home-welcome {
-        .home-welcome-join {
-            font-size: var(--fs-xl);
-            font-weight: 600;
-        }
-    }
     .comms-list {
         display: flex;
         flex-direction: column;
         margin-bottom: var(--gap);
         @include mixins.mobile() {
             margin-bottom: 0;
-        }
-        .comms-list-sort {
-            border-top: var(--seperator);
-            border-bottom: var(--seperator);
-            background-color: rgba(var(--base-fg), 0.02);
-            padding: 8px var(--padding-hor);
         }
         .comms-list-item {
             cursor: pointer;
