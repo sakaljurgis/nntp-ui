@@ -4,7 +4,7 @@ import { postImageGalleryIndexUpdated } from '../slices/postsSlice';
 import ImageGallery from './ImageGallery';
 import ServerImage from './ServerImage';
 
-const PostImageGallery = ({ post, keyboardControlsOn = false }) => {
+const PostImageGallery = ({ post, keyboardControlsOn = false, preview = false }) => {
   const { images } = post;
 
   const dispatch = useDispatch();
@@ -20,7 +20,7 @@ const PostImageGallery = ({ post, keyboardControlsOn = false }) => {
       keyboardControlsOn={keyboardControlsOn}
     >
       {images.map((image) => (
-        <Image image={image} key={image.id} />
+        <Image image={preview ? { ...image, url: image.previewURL } : image} key={image.id} />
       ))}
     </ImageGallery>
   );
@@ -29,6 +29,8 @@ const PostImageGallery = ({ post, keyboardControlsOn = false }) => {
 PostImageGallery.propTypes = {
   post: PropTypes.object.isRequired,
   keyboardControlsOn: PropTypes.bool,
+  /** Smaller images, for the feed */
+  preview: PropTypes.bool,
 };
 
 export default PostImageGallery;

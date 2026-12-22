@@ -7,6 +7,7 @@ export interface Image {
   size: number;
   averageColor: string;
   url: string;
+  previewURL?: string;
   copies: ImageCopy[] | null;
 }
 

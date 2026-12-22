@@ -4,6 +4,12 @@ import { type Thread } from './posts.ts';
 
 const imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'];
 
+// Has to be one of the thumb sizes of the files field in PocketBase, otherwise it
+// sends the original. The f means that smaller images aren't enlarged.
+const previewSize = '800x800f';
+// A preview of a gif isn't animated, and PocketBase doesn't resize the others.
+const previewExtensions = ['jpg', 'jpeg', 'png'];
+
 // Only the formats that browsers can play
 const typesByExtension: { [extension: string]: Attachment['type'] } = {
   mp4: 'video',
@@ -34,7 +40,10 @@ export function mapFiles(article: Thread): { images: Image[]; attachments: Attac
     const url = pb.files.getURL(article, file);
 
     if (imageExtensions.includes(extension)) {
-      images.push({ id: file, format: extension, url } as Image);
+      const previewURL = previewExtensions.includes(extension)
+        ? pb.files.getURL(article, file, { thumb: previewSize })
+        : url;
+      images.push({ id: file, format: extension, url, previewURL } as Image);
     } else if (extension !== 'asc') {
       // Files with the .asc extension are the PGP signatures of messages
       attachments.push({

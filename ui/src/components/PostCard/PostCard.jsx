@@ -187,7 +187,7 @@ const PostCard = ({
             />
           )}
           {/*{post.images.length > 1 && (*/}
-          {post.images.length > 0 && <PostImageGallery post={post} isMobile={isMobile} />}
+          {post.images.length > 0 && <PostImageGallery post={post} preview />}
           {!compact && <Attachments attachments={post.attachments} />}
         </div>
         <div className="post-card-bottom">

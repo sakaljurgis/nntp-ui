@@ -767,6 +767,46 @@ const T = {
     await q.shot('theme-phone');
     return p;
   },
+  async previews() {
+    // A thread that is one of the first results when searching for its subject.
+    const find = async (extension) => {
+      const filter = encodeURIComponent(`isRoot=true&&files~".${extension}"&&files:length=1`);
+      const res = await fetch(
+        `${B}/api/collections/articles/records?perPage=20&sort=-date&fields=id,subject,files&filter=${filter}`
+      );
+      for (const { id, subject, files } of (await res.json()).items) {
+        const q = encodeURIComponent(subject.replace(/[^\p{L}\p{N} ]/gu, ' ').trim());
+        const { hits } = await (await fetch(`${B}/search?q=${q}&limit=3`)).json();
+        if (hits.some((hit) => hit.id === id)) return { id, q, files };
+      }
+      throw new Error(`No thread with a ${extension}`);
+    };
+    for (const [extension, hasPreview] of [
+      ['jpg', true],
+      ['png', true],
+      ['gif', false],
+    ]) {
+      const { id, q, files } = await find(extension);
+      const p = await page('/?q=' + q);
+      const image = `[...document.querySelectorAll('.post-image-gallery img')].find((i)=>i.src.includes('${files[0]}'))`;
+      const isLoaded = await p.until(`${image}?.naturalWidth>0`);
+      const src = await p.ev(`${image}?.src`);
+      ok(
+        `previews: ${extension} in the feed`,
+        isLoaded && src.includes('?thumb=800x800f') === hasPreview,
+        src
+      );
+      await p.ev(`document.querySelector('.feed a[href$="/${id}"]').click()`);
+      await p.until(`document.querySelector('.page-post')&&${image}?.naturalWidth>0`);
+      ok(
+        `previews: ${extension} is the original in the thread`,
+        !(await p.ev(`${image}.src`)).includes('thumb')
+      );
+      ok(`previews: ${extension} without errors`, p.errs.length === 0, p.errs.join());
+      await p.close();
+    }
+    return page('/');
+  },
   async reload() {
     const p = await page('/');
     await p.until(loaded);
