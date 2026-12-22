@@ -54,13 +54,17 @@ function Feed<FeedItemType>({
   const [, /*error*/ setError] = useState<unknown>(null);
 
   const fetchingRef = useRef(false);
+  const lastFetchRef = useRef(0);
   const fetchFeedAndDispatch = async (next: string | null) => {
-    if (fetchingRef.current) {
+    // A reload doesn't wait for the next page, and the next page is ignored then.
+    if (fetchingRef.current && next !== null) {
       return;
     }
+    const fetchId = ++lastFetchRef.current;
     try {
       fetchingRef.current = true;
       const res = await onFetch(next);
+      if (fetchId !== lastFetchRef.current) return;
       if (res) {
         dispatch(feedUpdated(feedId, res.items, res.next));
       } else {
@@ -70,7 +74,7 @@ function Feed<FeedItemType>({
       setError(error);
       dispatch(snackAlertError(error));
     } finally {
-      fetchingRef.current = false;
+      if (fetchId === lastFetchRef.current) fetchingRef.current = false;
     }
   };
 
