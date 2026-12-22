@@ -15,13 +15,15 @@ export type Thread = {
   from: string,
   replies: number,
   files: string[],
-  expand: {
-    groups: {
-      id: string;
-      name: string;
-    }[]
-  }
+  isRoot: boolean,
+  /** Long quotes are shortened, and very long messages are cut. The original is in fullTextFile. */
+  isTruncated: boolean,
+  fullTextFile: string,
 }
+
+export const threadFields =
+  'id,collectionId,collectionName,subject,text,from,date,lastReplyDate,numReplies,groups,files,' +
+  'isRoot,isTruncated,fullTextFile';
 
 const PAGE_SIZE = 10;
 
@@ -48,6 +50,7 @@ export const fetchPosts = async (params: URLSearchParams): Promise<PostsPage> =>
       ? `isRoot=true&&groups.id?="${groupId}"`
       : 'isRoot=true&&(groups.name!="omnitel.test"||groups:length>1)',
     sort: params.get('sort') === 'replies' ? '-lastReplyDate' : '-date',
+    fields: threadFields,
     // By default a request is cancelled when another one is sent to the same path
     requestKey: null,
   });
@@ -76,6 +79,7 @@ async function searchPosts(query: string, groupId: string | null, offset: number
   // The search index doesn't have everything that is shown
   const threads = await pb.collection<Thread>('articles').getFullList({
     filter: hits.map((hit) => `id="${hit.id}"`).join('||'),
+    fields: threadFields,
     requestKey: null,
   });
   const threadsById = new Map(threads.map((thread) => [thread.id, thread]));

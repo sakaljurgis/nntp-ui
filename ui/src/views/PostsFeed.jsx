@@ -95,7 +95,7 @@ function useFeedSort(rememberLastSort = false) {
 
 const PostsFeed = ({ feedType = 'all', communityId = null }) => {
   const dispatch = useDispatch();
-  // const history = useHistory();
+  const history = useHistory();
 
   const user = useSelector((state) => state.main.user);
   const loggedIn = user !== null;
@@ -120,9 +120,10 @@ const PostsFeed = ({ feedType = 'all', communityId = null }) => {
   const feedId = `${baseURL}?${urlParams.toString()}`; // api endpoint.
 
   useEffect(() => {
-    // Search results are kept, so that going back to them doesn't lose the place
-    if (!q) dispatch(feedReloaded(feedId));
-  }, [dispatch, q]);
+    // Going back shows the same posts as before, so that the place isn't lost.
+    // Links load new ones.
+    if (history.action !== 'POP') dispatch(feedReloaded(feedId));
+  }, [location.key]);
 
   // Only called on button clicks (not history API changes)
   const handleSortChange = (value) => {

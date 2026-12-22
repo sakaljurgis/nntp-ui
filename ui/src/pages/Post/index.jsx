@@ -23,7 +23,6 @@ import PostDeleteModal, { PostContentDeleteModal } from './PostDeleteModal';
 import PostShareButton from './PostShareButton';
 // import CommentsSortButton from './CommentsSortButton';
 import { useLocation } from 'react-router-dom';
-import MarkdownBody from '../../components/MarkdownBody';
 import { getEmbedComponent } from '../../components/PostCard';
 import LinkImage from '../../components/PostCard/LinkImage';
 import PostCardHeadingDetails from '../../components/PostCard/PostCardHeadingDetails';
@@ -38,6 +37,7 @@ import CommunityCard from './CommunityCard';
 import PostImage from './PostImage';
 import PostVotesBar from './PostVotesBar';
 import { fetchPost } from "../../api/post";
+import MessageBody from '../../components/MessageBody';
 
 const Post = () => {
   const { id, commentId, communityName } = useParams(); // id is post.publicId
@@ -372,7 +372,7 @@ const Post = () => {
               </header>
               {post.type === 'text' && (
                 <div className="post-card-text">
-                  <MarkdownBody>{post.body}</MarkdownBody>
+                  <MessageBody key={post.id} message={post} />
                 </div>
               )}
               {/*import.meta.env.MODE !== 'production' && (

@@ -1,13 +1,17 @@
 import PropTypes from 'prop-types';
 import React, { useEffect, useRef, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { onKeyEnter } from '../../helper';
 import { ButtonSearch } from '../Button';
 import { useHistory, useLocation } from 'react-router-dom';
 
-const Search = ({ autoFocus = false, placeholder = 'Search' }) => {
+/** Searches in the group on the page of a group, and everywhere on other pages */
+const Search = ({ autoFocus = false, onSearch }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const history = useHistory();
   const location = useLocation();
+  const groups = useSelector((state) => state.main.sidebarCommunities);
+  const group = groups.find(({ name }) => location.pathname === `/${name}`);
 
   const inputRef = useRef(null);
   useEffect(() => {
@@ -32,7 +36,8 @@ const Search = ({ autoFocus = false, placeholder = 'Search' }) => {
   const handleSearch = () => {
     const q = searchQuery.trim();
     const search = q ? `?${new URLSearchParams({ q })}` : '';
-    history.push(location.pathname + search);
+    history.push((group ? location.pathname : '/') + search);
+    if (onSearch) onSearch();
   };
 
   return (
@@ -42,7 +47,7 @@ const Search = ({ autoFocus = false, placeholder = 'Search' }) => {
           autoFocus={autoFocus}
           ref={inputRef}
           type="text"
-          placeholder={placeholder}
+          placeholder={group ? `Search in ${group.name}` : 'Search'}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           onKeyDown={(e) => onKeyEnter(e, handleSearch)}
@@ -56,7 +61,7 @@ const Search = ({ autoFocus = false, placeholder = 'Search' }) => {
 
 Search.propTypes = {
   autoFocus: PropTypes.bool,
-  placeholder: PropTypes.string,
+  onSearch: PropTypes.func,
 };
 
 export default Search;

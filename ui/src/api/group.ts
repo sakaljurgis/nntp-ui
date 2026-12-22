@@ -70,8 +70,8 @@ export async function fetchCommunity(communityName: string) {
   const community = communities.find((community) => community.name === communityName);
 
   return {
-    ok: true,
-    status: 200,
+    ok: Boolean(community),
+    status: community ? 200 : 404,
     // headers,
     json: () => Promise.resolve(community),
   };

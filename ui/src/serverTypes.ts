@@ -92,6 +92,10 @@ export interface CommunityRule {
 }
 
 export interface Post {
+  /** The original message, when the body is shortened */
+  fullTextURL?: string | null;
+  /** The end of the body is missing */
+  isCutOff?: boolean;
   id: string;
   type: 'text' | 'image' | 'link';
   publicId: string;
@@ -142,6 +146,10 @@ export interface Post {
 }
 
 export interface Comment {
+  /** The original message, when the body is shortened */
+  fullTextURL?: string | null;
+  /** The end of the body is missing */
+  isCutOff?: boolean;
   id: string;
   postId: string;
   postPublicId: string;

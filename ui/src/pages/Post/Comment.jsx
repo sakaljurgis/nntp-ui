@@ -28,6 +28,8 @@ import Image from "../../components/PostCard/Image.jsx";
 import PostImageGallery from "../../components/PostImageGallery.jsx";
 import Modal from "../../components/Modal";
 import { ButtonClose } from '../../components/Button';
+import MessageBody from '../../components/MessageBody';
+import { fetchFullText } from '../../api/post-mapper';
 
 const Diagnostics = false; // import.meta.env.MODE !== 'production';
 const MaxCommentDepth = 15;
@@ -87,10 +89,16 @@ const Comment = ({
   };
 
   const [showRawOpen, setShowRawOpen] = useState(false);
-  const handleOnShowRaw = () => {
-    console.log(comment);
+  const [fullText, setFullText] = useState(null);
+  const handleOnShowRaw = async () => {
     setShowRawOpen(true);
-  }
+    if (!comment.fullTextURL || fullText !== null) return;
+    try {
+      setFullText(await fetchFullText(comment.fullTextURL));
+    } catch (error) {
+      dispatch(snackAlertError(error));
+    }
+  };
 
   const handleOnReply = () => {
     if (!loggedIn) {
@@ -502,7 +510,7 @@ const Comment = ({
             <ButtonClose onClick={() => setShowRawOpen(false)} />
           </div>
           <div className="modal-card-content">
-            <pre>{comment.bodyRaw}</pre>
+            <pre>{fullText ?? comment.bodyRaw}</pre>
           </div>
         </div>
       </Modal>
@@ -572,7 +580,11 @@ const Comment = ({
                 )}
 
                 <ShowMoreBox showButton maxHeight="500px">
-                  <MarkdownBody>{mutedUserHidden ? mutedText : comment.body}</MarkdownBody>
+                  {mutedUserHidden ? (
+                    <MarkdownBody>{mutedText}</MarkdownBody>
+                  ) : (
+                    <MessageBody message={comment} />
+                  )}
                 </ShowMoreBox>
               </div>
             )}

@@ -132,7 +132,7 @@ const Sidebar = ({ isMobile = false }) => {
         <nav className="sidebar-list">
           {isMobile && (
             <div className="sidebar-item is-search">
-              {/*<Search />*/}
+              <Search onSearch={handleClose} />
             </div>
           )}
           <Link to={homePageLink('/')} className="sidebar-item with-image" onClick={handleClose}>

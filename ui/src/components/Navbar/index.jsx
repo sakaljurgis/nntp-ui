@@ -93,7 +93,7 @@ const Navbar = ({ offline = false }) => {
   };
 
   const groups = useSelector((state) => state.main.sidebarCommunities);
-  const group = groups.find(({ name }) => location.pathname === `/${name}`);
+  const isGroupPage = groups.some(({ name }) => location.pathname === `/${name}`);
 
   const windowWidth = useWindowWidth();
   const isMobile = windowWidth <= mobileBreakpointWidth;
@@ -113,8 +113,7 @@ const Navbar = ({ offline = false }) => {
           >
             {import.meta.env.VITE_SITENAME}
           </Link>
-          {location.pathname === '/' && <Search />}
-          {group && <Search placeholder={`Search in ${group.name}`} />}
+          {(location.pathname === '/' || isGroupPage) && <Search />}
         </div>
         <div className="right">
           {/*{import.meta.env.MODE !== 'production' && (*/}

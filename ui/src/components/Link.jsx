@@ -15,6 +15,8 @@ const Link = ({ to, replace = false, children, onClick, target, ...props }) => {
     if ((target ?? '_self') !== '_self') return;
     event.preventDefault();
     if (to === locationToString(location)) {
+      // Feeds load new posts
+      history.replace(to);
       window.scrollTo(0, 0);
       return;
     }

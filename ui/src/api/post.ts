@@ -1,5 +1,5 @@
 import { pb } from './client.ts';
-import { Thread } from './posts.ts';
+import { type Thread, threadFields } from './posts.ts';
 import { Post } from '../serverTypes.ts';
 import { mapThreadToPost } from './post-mapper';
 
@@ -10,9 +10,12 @@ export type Article = Thread & {
 
 export const fetchPost = async (id: string) => {
   const articles = await pb.collection<Article>('articles').getFullList({
-    // filter: `id="${id}"||references.id?="${id}"`,
-    filter: `thread="${id}"`,
+    filter: pb.filter('thread={:id}', { id }),
+    fields: `${threadFields},references,parent`,
   });
+  if (articles.length === 0) {
+    return { ok: false, status: 404, json: () => Promise.resolve(null) };
+  }
 
   let thread: Article = articles[0];
   const replies: Article[] = articles.filter((article) => {

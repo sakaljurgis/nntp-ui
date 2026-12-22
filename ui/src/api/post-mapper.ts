@@ -4,6 +4,30 @@ import { type Article } from './post.ts';
 import { getCommunity } from './group.ts';
 import { pb } from './client.ts';
 
+// The limits of the worker that saves the messages
+const MAX_THREAD_LENGTH = 8000;
+const MAX_REPLY_LENGTH = 4000;
+
+function getFullText(article: Thread) {
+  if (!article.isTruncated || !article.fullTextFile) {
+    return { fullTextURL: null, isCutOff: false };
+  }
+
+  return {
+    fullTextURL: pb.files.getURL(article, article.fullTextFile),
+    isCutOff: article.text.length >= (article.isRoot ? MAX_THREAD_LENGTH : MAX_REPLY_LENGTH),
+  };
+}
+
+export async function fetchFullText(url: string) {
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error('Could not load the full message');
+  }
+
+  return res.text();
+}
+
 export async function mapThreadToPost(thread: Thread, replies: Article[] = []): Promise<Post> {
   let username = thread.from ?? '';
   const match = thread.from.match(/^"(.*?)"/);
@@ -44,6 +68,7 @@ export async function mapThreadToPost(thread: Thread, replies: Article[] = []): 
       ancestors,
       body: body,
       bodyRaw: reply.text,
+      ...getFullText(reply),
       // @ts-ignore
       communityId: community?.id,
       // @ts-ignore
@@ -128,6 +153,7 @@ export async function mapThreadToPost(thread: Thread, replies: Article[] = []): 
     communityName: community?.name,
     title: thread.subject,
     body,
+    ...getFullText(thread),
     locked: false,
     lockedBy: null,
     lockedAt: null,
@@ -181,7 +207,7 @@ export async function mapThreadToPost(thread: Thread, replies: Article[] = []): 
  * replace \r\n with \n
  * if only one \n, add 2 spaces at the end (for markdown to add <br>)
  */
-function formatBody(body: string) {
+export function formatBody(body: string) {
   // replace \r\n with \n
   let result = body
     .split('\r\n')
