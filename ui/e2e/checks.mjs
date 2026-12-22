@@ -633,6 +633,18 @@ const T = {
     );
     return p;
   },
+  async name() {
+    const p = await page('/');
+    const [manifest, html] = await p.ev(
+      `Promise.all(['/manifest.json', '/index.html'].map((u) => fetch(u).then((r) => r.text())))`
+    );
+    ok('name: app is called OmniNews', JSON.parse(manifest).short_name === 'OmniNews');
+    ok(
+      'name: nothing called Discuit',
+      !/discuit/i.test(html + manifest.replace('discuit_pwa_v1', ''))
+    );
+    return p;
+  },
   async removed() {
     const used = [];
     for (const path of [

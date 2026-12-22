@@ -63,7 +63,7 @@ const PostShareButton = ({ post }) => {
 
     const image = post.images[post.imageGalleryIndex];
     const url = image.url;
-    const filename = `discuit-${post.communityName}[${post.publicId}]-${
+    const filename = `omninews-${post.communityName}[${post.publicId}]-${
       post.imageGalleryIndex + 1
     }.${image.format}`;
     return (
