@@ -100,15 +100,6 @@ const Navbar = ({ offline = false }) => {
           {(location.pathname === '/' || isGroupPage) && <Search />}
         </div>
         <div className="right">
-          {/*{import.meta.env.MODE !== 'production' && (*/}
-          {/*  <button*/}
-          {/*    className="button-text is-no-m"*/}
-          {/*    onClick={() => dispatch(chatOpenToggled())}*/}
-          {/*    disabled={offline}*/}
-          {/*  >*/}
-          {/*    Chat*/}
-          {/*  </button>*/}
-          {/*)}*/}
           {import.meta.env.MODE !== 'production' && (
             <Link className="is-no-m" to="/elements">
               Elements

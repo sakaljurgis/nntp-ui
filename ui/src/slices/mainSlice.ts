@@ -25,7 +25,6 @@ export interface MainState {
     show: boolean;
     deferredPrompt: unknown;
   };
-  chatOpen: boolean;
   sidebarCommunities: Community[];
   allCommunities: {
     items: string[];
@@ -52,7 +51,6 @@ const initialState: MainState = {
     show: false,
     deferredPrompt: undefined,
   },
-  chatOpen: false,
   sidebarCommunities: [],
   allCommunities: {
     items: [],
@@ -90,12 +88,6 @@ export default function mainReducer(
       return {
         ...state,
         ...values,
-      };
-    }
-    case 'main/chatOpenToggled': {
-      return {
-        ...state,
-        chatOpen: !state.chatOpen,
       };
     }
     case 'main/userLoggedIn': {
@@ -260,10 +252,6 @@ export default function mainReducer(
 // dispatch calls previously.
 export const miscInitialValuesAdded = (payload: InitialValues) => {
   return { type: 'main/initialValuesAdded', payload };
-};
-
-export const chatOpenToggled = () => {
-  return { type: 'main/chatOpenToggled' };
 };
 
 export const userLoggedIn = (user: User) => {

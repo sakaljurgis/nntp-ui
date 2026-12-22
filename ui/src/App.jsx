@@ -5,7 +5,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Redirect, Route, Switch, useHistory, useLocation } from 'react-router-dom';
 import AppUpdate from './AppUpdate';
 import { ButtonClose } from './components/Button';
-import Chat from './components/Chat';
 import LoginPrompt from './components/LoginPrompt';
 import Modal from './components/Modal';
 import Navbar from './components/Navbar';
@@ -125,7 +124,6 @@ const App = () => {
   }, [isOnline]);
 
   const width = useWindowWidth();
-  const chatOpen = useSelector((state) => state.main.chatOpen);
   const sidebarOpen = useSelector((state) => state.main.sidebarOpen);
   const overlayRef = useCallback((node) => {
     if (node !== null) {
@@ -189,7 +187,6 @@ const App = () => {
       )}
       <AppSwitch />
       <Snacks />
-      {import.meta.env.MODE !== 'production' && chatOpen && <Chat />}
       <LoginPrompt />
       <Signup open={signupModalOpen} onClose={() => dispatch(signupModalOpened(false))} />
       <Modal
