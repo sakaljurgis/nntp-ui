@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import React, { useLayoutEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { getImageContainSize } from '../../helper';
 import ServerImage from '../ServerImage';
 

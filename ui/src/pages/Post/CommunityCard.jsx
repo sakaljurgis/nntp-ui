@@ -1,5 +1,4 @@
 import PropTypes from 'prop-types';
-import React from 'react';
 import CommunityProPic from '../../components/CommunityProPic';
 import Link from '../../components/Link';
 import MarkdownBody from '../../components/MarkdownBody';

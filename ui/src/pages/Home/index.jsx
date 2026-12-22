@@ -1,17 +1,13 @@
 import PropTypes from 'prop-types';
-import React, { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import { ButtonClose } from '../../components/Button';
 import Link from '../../components/Link';
-import MiniFooter from '../../components/MiniFooter';
 import Modal from '../../components/Modal';
 import Sidebar from '../../components/Sidebar';
-import { isDeviceIos, isDeviceStandalone } from '../../helper';
-import { createCommunityModalOpened, showAppInstallButton } from '../../slices/mainSlice';
-import LoginForm from '../../views/LoginForm';
+import { createCommunityModalOpened } from '../../slices/mainSlice';
 import PostsFeed from '../../views/PostsFeed';
-import WelcomeBanner from '../../views/WelcomeBanner';
 
 const Home = () => {
   const user = useSelector((state) => state.main.user);

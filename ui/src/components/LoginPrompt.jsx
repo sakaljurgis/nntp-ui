@@ -1,4 +1,3 @@
-import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { loginModalOpened, loginPromptToggled, signupModalOpened } from '../slices/mainSlice';
 import { ButtonClose } from './Button';

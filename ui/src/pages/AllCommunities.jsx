@@ -10,12 +10,11 @@ import Feed from '../components/Feed';
 import { FormField } from '../components/Form';
 import Input, { InputWithCount, useInputMaxLength } from '../components/Input';
 import MarkdownBody from '../components/MarkdownBody';
-import MiniFooter from '../components/MiniFooter';
 import Modal from '../components/Modal';
 import ShowMoreBox from '../components/ShowMoreBox';
 import Sidebar from '../components/Sidebar';
 import { communityNameMaxLength } from '../config';
-import { mfetch, mfetchjson } from '../helper';
+import { mfetch } from '../helper';
 import { useInputUsername } from '../hooks';
 import { FeedItem } from '../slices/feedsSlice';
 import {
@@ -26,10 +25,8 @@ import {
   snackAlertError,
 } from '../slices/mainSlice';
 import { SVGClose, SVGSearch } from '../SVGs';
-import LoginForm from '../views/LoginForm';
-import JoinButton from './Community/JoinButton';
 import { isInfiniteScrollingDisabled } from './Settings/devicePrefs';
-import { getCommunities } from "../api/group";
+import { getCommunities } from '../api/group';
 
 const prepareText = (isMobile = false) => {
   const x = isMobile ? 'by filling out the form below' : 'by clicking on the button below';

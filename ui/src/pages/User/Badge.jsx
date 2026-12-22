@@ -1,5 +1,4 @@
 import PropTypes from 'prop-types';
-import React from 'react';
 import { badgeImage } from './badgeImage';
 
 function Badge({ className = '', badge, ...props }) {

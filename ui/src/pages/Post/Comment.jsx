@@ -11,7 +11,7 @@ import ShowMoreBox from '../../components/ShowMoreBox';
 import TimeAgo from '../../components/TimeAgo';
 import UserProPic, { GhostUserProPic, UserLink } from '../../components/UserProPic';
 import { LinkOrDiv } from '../../components/Utils';
-import { kRound, mfetchjson, stringCount, toTitleCase, userGroupSingular } from '../../helper';
+import { mfetchjson, stringCount, toTitleCase, userGroupSingular } from '../../helper';
 import { useVoting } from '../../hooks';
 import { newCommentAdded, replyCommentsAdded } from '../../slices/commentsSlice';
 import { countChildrenReplies } from '../../slices/commentsTree';
@@ -24,9 +24,8 @@ import {
 import { userHasSupporterBadge } from '../User';
 import AddComment from './AddComment';
 import CommentShareButton, { CommentShareDropdownItems } from './CommentShareButton';
-import Image from "../../components/PostCard/Image.jsx";
-import PostImageGallery from "../../components/PostImageGallery.jsx";
-import Modal from "../../components/Modal";
+import PostImageGallery from '../../components/PostImageGallery.jsx';
+import Modal from '../../components/Modal';
 import { ButtonClose } from '../../components/Button';
 import Attachments from '../../components/Attachments';
 import MessageBody from '../../components/MessageBody';
@@ -734,11 +733,7 @@ const Comment = ({
               )}
             </>
           )}
-          <button
-            className="button-text"
-            onClick={handleOnShowRaw}
-            title={''}
-          >
+          <button className="button-text" onClick={handleOnShowRaw} title={''}>
             Show raw message
           </button>
         </div>

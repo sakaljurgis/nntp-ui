@@ -2,25 +2,17 @@ import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useLocation, useParams } from 'react-router-dom';
-import { ButtonMore } from '../../components/Button';
-import CommunityProPic from '../../components/CommunityProPic';
-import Dropdown from '../../components/Dropdown';
 import Link from '../../components/Link';
-import MarkdownBody from '../../components/MarkdownBody';
-import MiniFooter from '../../components/MiniFooter';
 import PageLoading from '../../components/PageLoading';
-import ShowMoreBox from '../../components/ShowMoreBox';
 import Sidebar from '../../components/Sidebar';
-import { APIError, copyToClipboard, dateString1, mfetch, stringCount } from '../../helper';
+import { APIError, copyToClipboard } from '../../helper';
 import { useIsMobile, useMuteCommunity } from '../../hooks';
 import { communityAdded, selectCommunity } from '../../slices/communitiesSlice';
 import { snackAlert, snackAlertError } from '../../slices/mainSlice';
 import PostsFeed from '../../views/PostsFeed';
 import NotFound from '../NotFound';
-import Banner from './Banner';
-import JoinButton from './JoinButton';
 import Rules from './Rules';
-import { fetchCommunity } from "../../api/group";
+import { fetchCommunity } from '../../api/group';
 
 const Community = () => {
   const { name } = useParams();

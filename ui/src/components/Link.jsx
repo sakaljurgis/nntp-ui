@@ -1,5 +1,4 @@
 import PropTypes from 'prop-types';
-import React from 'react';
 import { useHistory, useLocation } from 'react-router';
 
 function locationToString(location) {

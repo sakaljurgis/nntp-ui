@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { ButtonClose } from '../../components/Button';
 import Img from '../../components/Image';
 import { useWindowWidth } from '../../hooks';

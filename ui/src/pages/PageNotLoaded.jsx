@@ -1,5 +1,4 @@
 import PropTypes from 'prop-types';
-import React from 'react';
 import PageLoading from '../components/PageLoading';
 import NotFound from './NotFound';
 

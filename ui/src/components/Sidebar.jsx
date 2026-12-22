@@ -13,7 +13,6 @@ import {
   SVGSubstack,
   SVGTwitter,
 } from '../SVGs';
-import WelcomeBanner from '../views/WelcomeBanner';
 import { ButtonClose } from './Button';
 import CommunityProPic from './CommunityProPic';
 import Search from './Navbar/Search';

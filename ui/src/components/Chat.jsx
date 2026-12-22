@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useDispatch } from 'react-redux';
 import { chatOpenToggled } from '../slices/mainSlice';
 import { ButtonClose } from './Button';

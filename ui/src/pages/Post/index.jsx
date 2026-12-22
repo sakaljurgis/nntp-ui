@@ -1,9 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useParams } from 'react-router-dom';
 import Dropdown from '../../components/Dropdown';
-import MiniFooter from '../../components/MiniFooter';
 import PostVotes from '../../components/PostCard/PostVotes';
 import ReportModal from '../../components/ReportModal';
 import Sidebar from '../../components/Sidebar';
@@ -17,7 +16,6 @@ import {
 import { useIsMobile } from '../../hooks';
 import { saveToListModalOpened, snackAlert, snackAlertError } from '../../slices/mainSlice';
 import PageNotLoaded from '../PageNotLoaded';
-import AddComment from './AddComment';
 import CommentSection from './CommentSection';
 import PostDeleteModal, { PostContentDeleteModal } from './PostDeleteModal';
 import PostShareButton from './PostShareButton';
@@ -33,10 +31,8 @@ import { commentsAdded, newCommentAdded } from '../../slices/commentsSlice';
 import { communityAdded } from '../../slices/communitiesSlice';
 import { postAdded } from '../../slices/postsSlice';
 import { SVGExternalLink } from '../../SVGs';
-import CommunityCard from './CommunityCard';
 import PostImage from './PostImage';
-import PostVotesBar from './PostVotesBar';
-import { fetchPost } from "../../api/post";
+import { fetchPost } from '../../api/post';
 import Attachments from '../../components/Attachments';
 import MessageBody from '../../components/MessageBody';
 

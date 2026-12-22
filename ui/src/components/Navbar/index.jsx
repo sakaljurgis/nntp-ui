@@ -7,10 +7,7 @@ import { kRound, mfetch, onKeyEnter, stringCount } from '../../helper';
 import { mobileBreakpointWidth, useTheme, useWindowWidth } from '../../hooks';
 import { clearNotificationsLocalStorage } from '../../PushNotifications';
 import {
-  chatOpenToggled,
-  loginModalOpened,
   notificationsReloaded,
-  signupModalOpened,
   snackAlert,
   snackAlertError,
   toggleSidebarOpen,
